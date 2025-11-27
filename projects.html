@@ -1,334 +1,289 @@
----
-layout: default
----
-
 <!doctype html>
-
 <html>
+
+<head>
+    <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1.0" />
+    <title>Sayyid Ali - Projects</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
 
 <body>
 
+    <div class="wrapper">
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="projects.html">Projects</a></li>
+        </ul>
 
-    <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="projects.html">Projects</a></li>
-    </ul>
 
-
-    <div id="sidenav" class="sidenav">
-        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
-        <h1>Project Links</h1>
-        <a href="#3dAnims">Blender Animation Videos</a>
-        <a href="#threeJS">ThreeJS Project</a>
-        <a href="#unity">Unity</a>
-        <a href="#myEngines">My Engines</a>
-    </div>
-    <div id="main" class="content-main">
-        <button id='sidenav-button' class="openbtn" onclick="openNav()">☰ Open Sidebar</button>
-        <div class id="3dAnims" width="100%">
-            <h1>3D Animation Screenshots and Videos</h1>
-
-            <h2>Mystic Slash Videos</h2>
-            <p>My archive of videos for my mystic slash series Blender 3D animation using my own characters and assets (Ofcourse no AI used)</p>
-            <iframe class="gallery-video" src="https://www.youtube.com/embed/k8Wiii2ESSE?si=DkqAJNFZB9SXJW5j" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
-            <h2>Images</h2>
-            <p>My archive of videos for my mystic slash series Blender 3D animation using my own characters and assets (Ofcourse no AI used)</p>
-            <ul class="itemList">
-                <li><img class="gallery-image" src="assets/images/SwiftusPoweringUp.gif" title="Magician Ivy Base"></img>
-                </li>  
-                <li><img class="gallery-image" src="assets/images/IvyRendered.png" title="Magician Ivy Rendered"></img>
-                </li>
-                <li><img class="gallery-image" src="assets/images/tanya_walk.gif" title="Magician Ivy Base"></img>
-                </li>
-                <li><img class="gallery-image" src="assets/images/TanyaBlazing.png" title="Magician Ivy Base"></img>
-                </li>
-                <li><img class="gallery-image" src="assets/images/TanyaAndCelia.png" title="Magician Ivy Base"></img>
-                </li>
-                <li><img class="gallery-image" src="assets/images/IvyBase.png" title="Magician Ivy Base"></img>
-                </li>  
-            </ul>
-        </div>
-        <div id="threeJS">
-            <h1>ThreeJS Test Project</h1>
-            <p>
-                This is a small project in which I made a sphere collide with a bounding box and
-                change direction accordingly.
-            </p>
-
-            <p>
-                Use the mouse to move the camera and change the velocities with the sliders.
-            </p>
-
-            <div id='canvas-holder' style="position: relative; width: inherit;">
-                <div id="dat-gui-holder" style="position: absolute; top: 0em; right: 0em; z-index: 1;"></div>
+        <div class="project-layout">
+            <!-- Sticky Sidebar -->
+            <div class="project-nav">
+                <h3>Project Links</h3>
+                <a href="#3dAnims">Blender Animation Videos</a>
+                <a href="#threeJS">ThreeJS Project</a>
+                <a href="#unity">Unity</a>
+                <a href="#myEngines">My Engines</a>
             </div>
 
-            <script type="text/javascript" src="js/dat.gui.js"></script>
-            <!-- <script src="https://threejs.org/build/three.js"></script>
-            <script src="https://threejs.org/examples/js/controls/OrbitControls.js"></script> -->
-            <script src="https://cdn.jsdelivr.net/npm/three@0.126.0/build/three.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/three@0.126.0/examples/js/controls/OrbitControls.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/three@0.126.0/examples/js/loaders/GLTFLoader.js"></script>
-            <script>
+            <!-- Main Content -->
+            <div class="project-content">
+                <section id="3dAnims">
+                    <h1>3D Animation Screenshots and Videos</h1>
 
-                //set up scene
-                var scene = new THREE.Scene();
-                var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-                var raycaster = new THREE.Raycaster();
+                    <h2>Mystic Slash Videos</h2>
+                    <p>My archive of videos for my mystic slash series Blender 3D animation using my own characters and
+                        assets (Of course no AI used)</p>
+                    <iframe class="gallery-video" src="https://www.youtube.com/embed/k8Wiii2ESSE?si=DkqAJNFZB9SXJW5j"
+                        title="YouTube video player" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
-                //add dat gui interface
-                var gui = new dat.GUI({ autoPlace: false });
-                document.getElementById('dat-gui-holder').appendChild(gui.domElement);
+                    <h2>Images</h2>
+                    <p>My archive of videos for my mystic slash series Blender 3D animation using my own characters and
+                        assets (Of course no AI used)</p>
+                    <ul class="itemList">
+                        <li><img class="gallery-image" src="assets/images/SwiftusPoweringUp.gif"
+                                title="Magician Ivy Base" alt="Swiftus Powering Up"></li>
+                        <li><img class="gallery-image" src="assets/images/IvyRendered.png" title="Magician Ivy Rendered"
+                                alt="Ivy Rendered"></li>
+                        <li><img class="gallery-image" src="assets/images/tanya_walk.gif" title="Magician Ivy Base"
+                                alt="Tanya Walk"></li>
+                        <li><img class="gallery-image" src="assets/images/TanyaBlazing.png" title="Magician Ivy Base"
+                                alt="Tanya Blazing"></li>
+                        <li><img class="gallery-image" src="assets/images/TanyaAndCelia.png" title="Magician Ivy Base"
+                                alt="Tanya and Celia"></li>
+                        <li><img class="gallery-image" src="assets/images/IvyBase.png" title="Magician Ivy Base"
+                                alt="Ivy Base">
+                        </li>
+                    </ul>
+                </section>
 
-                //add canvas holder div and put canvas on spot on the document
-                var canvasHolder = document.getElementById('canvas-holder');
-                // Apply your desired aspect ratio
-                var width = canvasHolder.clientWidth;
-                var height = width * 0.8;
-                canvasHolder.clientHeight = height;
-                renderer = new THREE.WebGLRenderer();
-                const textureLoader = new THREE.TextureLoader();
-                renderer.setSize(width, height);
-                renderer.setClearColor(0x87cefa, 1);
-                canvasHolder.appendChild(renderer.domElement);
-                const modelLoader = new THREE.GLTFLoader();
+                <section id="threeJS">
+                    <h1>ThreeJS Test Project</h1>
+                    <p>
+                        This is a small project in which I made a sphere collide with a bounding box and
+                        change direction accordingly.
+                    </p>
 
-                //add camera controls
-                var controls = new THREE.OrbitControls(camera, renderer.domElement);
-                //add scene controller
-                var controller = new THREE.Object3D();
-                controller.objects = [];
-                controller.scene = scene;
+                    <p>
+                        Use the mouse to move the camera and change the velocities with the sliders.
+                    </p>
 
+                    <div id='canvas-holder'>
+                        <div id="dat-gui-holder" style="position: absolute; top: 0; right: 0; z-index: 1;"></div>
+                    </div>
 
+                    <script type="text/javascript" src="js/dat.gui.js"></script>
+                    <script src="https://cdn.jsdelivr.net/npm/three@0.126.0/build/three.min.js"></script>
+                    <script
+                        src="https://cdn.jsdelivr.net/npm/three@0.126.0/examples/js/controls/OrbitControls.min.js"></script>
+                    <script src="https://cdn.jsdelivr.net/npm/three@0.126.0/examples/js/loaders/GLTFLoader.js"></script>
+                    <script>
+                        //set up scene
+                        var scene = new THREE.Scene();
+                        var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                        var raycaster = new THREE.Raycaster();
 
-                controller.gui = gui;
-                controller.velocityX = 0.01;
-                controller.velocityY = 0.02;
-                controller.velocityZ = 0.05;
+                        //add dat gui interface
+                        var gui = new dat.GUI({ autoPlace: false });
+                        document.getElementById('dat-gui-holder').appendChild(gui.domElement);
 
-                gui.add(controller, 'velocityX', - 0.1, 0.1).listen();
-                gui.add(controller, 'velocityY', - 0.1, 0.1).listen();
-                gui.add(controller, 'velocityZ', - 0.1, 0.1).listen();
+                        //add canvas holder div and put canvas on spot on the document
+                        var canvasHolder = document.getElementById('canvas-holder');
+                        // Apply your desired aspect ratio
+                        var width = canvasHolder.clientWidth;
+                        var height = width * 0.6; // Adjusted aspect ratio
+                        // canvasHolder.style.height = height + 'px'; // Set height explicitly
+                        renderer = new THREE.WebGLRenderer({ alpha: true }); // Alpha true for transparent background
+                        const textureLoader = new THREE.TextureLoader();
+                        renderer.setSize(width, height);
+                        renderer.setClearColor(0x000000, 0); // Transparent clear color
+                        canvasHolder.appendChild(renderer.domElement);
+                        const modelLoader = new THREE.GLTFLoader();
 
-                //Add cube
-                var geometry = new THREE.SphereGeometry(1, 32, 32);
-                var boundingBox = new THREE.BoxGeometry(10, 10, 10);
-                //load image
-                const cubeTexture = textureLoader.load('assets/images/blacksStripes.png')
-                
-                var material = new THREE.MeshPhongMaterial({ color: 0xcc0000,
-                    map: cubeTexture,
-                    shininess: 150,
-                    side: THREE.DoubleSide,
-                    //emissive: 'red'
-                 });
-                var wireframeMat = new THREE.MeshBasicMaterial({ wireframe: true, color: 0x0000ff });
-                var  player1=  new THREE.Object3D();
-                var cube = new THREE.Mesh(geometry, material);
-                 var player1 = new THREE.Mesh(geometry, material);
-                var collisionCube = new THREE.Mesh(boundingBox, wireframeMat);
-                var clock = new THREE.Clock();
-                var boundsRadius = 5;
-                modelLoader.load(
-                    '/assets/models/WindEffectsMaya.glb',
-                    function (gltf) {
-                        // Add the loaded scene to your Three.js scene'
-                        player1.add(gltf.scene);
-                        //scene.add(gltf.scene);
-                        console.log(player1);
+                        //add camera controls
+                        var controls = new THREE.OrbitControls(camera, renderer.domElement);
+                        //add scene controller
+                        var controller = new THREE.Object3D();
+                        controller.objects = [];
+                        controller.scene = scene;
 
-                        // Access other parts of the GLTF model if needed
-                        // gltf.animations; // Array<THREE.AnimationClip>
-                        // gltf.cameras;    // Array<THREE.Camera>
-                        // gltf.asset;      // Object
-                    },
-                    function (xhr) {
-                        // Log loading progress
-                        console.log((xhr.loaded / xhr.total * 100) + '% loaded');
-                    },
-                    function (error) {
-                        // Handle loading errors
-                        console.error('An error happened', error);
-                    }
-                );
-                textureLoader.load(
-                    '/assets/images/WindTexture.png',
-                    function (texture) {
-                        // Texture loaded successfully
-                        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true,
-                                    color: 0xffffff,
-                                    emissive: 0xff0000, // Emissive color (e.g., red glow)
-                                    emissiveIntensity: 1.0 // Intensity of the emissive light
+                        controller.gui = gui;
+                        controller.velocityX = 0.01;
+                        controller.velocityY = 0.02;
+                        controller.velocityZ = 0.05;
+
+                        gui.add(controller, 'velocityX', - 0.1, 0.1).listen();
+                        gui.add(controller, 'velocityY', - 0.1, 0.1).listen();
+                        gui.add(controller, 'velocityZ', - 0.1, 0.1).listen();
+
+                        //Add cube
+                        var geometry = new THREE.SphereGeometry(1, 32, 32);
+                        var boundingBox = new THREE.BoxGeometry(10, 10, 10);
+                        //load image
+                        const cubeTexture = textureLoader.load('assets/images/blacksStripes.png')
+
+                        var material = new THREE.MeshPhongMaterial({
+                            color: 0xcc0000,
+                            map: cubeTexture,
+                            shininess: 150,
+                            side: THREE.DoubleSide,
                         });
-                        // Assuming 'mesh' is a part of your loaded model
-                        player1.material = material;
-                        player1.material.needsUpdate = true; // Important for updating the material
-                        player1.children[0].children[0].material = material;
-                        player1.children[0].children[0].material.needsUpdate = true;
-                        player1.children[0].children[1].material = material;
-                        player1.children[0].children[1].material.needsUpdate = true;
-                    },
-                    undefined, // Optional: onProgress callback
-                    function (error) {
-                        console.error('An error occurred loading the texture:', error);
-                    }
-                );
-                //add propertiee to player
-                player1.add(cube);
+                        var wireframeMat = new THREE.MeshBasicMaterial({ wireframe: true, color: 0x38bdf8 }); // Changed wireframe color
+                        var player1 = new THREE.Object3D();
+                        var cube = new THREE.Mesh(geometry, material);
+                        var player1 = new THREE.Mesh(geometry, material);
+                        var collisionCube = new THREE.Mesh(boundingBox, wireframeMat);
+                        var clock = new THREE.Clock();
+                        var boundsRadius = 5;
+                        modelLoader.load(
+                            '/assets/models/WindEffectsMaya.glb',
+                            function (gltf) {
+                                player1.add(gltf.scene);
+                                console.log(player1);
+                            },
+                            function (xhr) {
+                                console.log((xhr.loaded / xhr.total * 100) + '% loaded');
+                            },
+                            function (error) {
+                                console.error('An error happened', error);
+                            }
+                        );
+                        textureLoader.load(
+                            '/assets/images/WindTexture.png',
+                            function (texture) {
+                                const material = new THREE.MeshBasicMaterial({
+                                    map: texture, transparent: true,
+                                    color: 0xffffff,
+                                    emissive: 0xff0000,
+                                    emissiveIntensity: 1.0
+                                });
+                                player1.material = material;
+                                player1.material.needsUpdate = true;
+                                if (player1.children[0] && player1.children[0].children) {
+                                    player1.children[0].children[0].material = material;
+                                    player1.children[0].children[0].material.needsUpdate = true;
+                                    player1.children[0].children[1].material = material;
+                                    player1.children[0].children[1].material.needsUpdate = true;
+                                }
+                            },
+                            undefined,
+                            function (error) {
+                                console.error('An error occurred loading the texture:', error);
+                            }
+                        );
 
-                //var model;
-                scene.add(cube);
-                scene.add(collisionCube);
-                scene.add(player1);
-                //console.log(player1.children);
-                camera.position.z = 15;
+                        player1.add(cube);
 
-                // create a point light
-                const pointLight =
-                    new THREE.PointLight(0xFFFFFF);
+                        scene.add(cube);
+                        scene.add(collisionCube);
+                        scene.add(player1);
+                        camera.position.z = 15;
 
+                        // create a point light
+                        const pointLight = new THREE.PointLight(0xFFFFFF);
+                        pointLight.position.set(10, 50, 200);
+                        pointLight.intensity = 1; // Reduced intensity
+                        scene.add(pointLight);
 
-                // set its position
-                pointLight.position.x = 10;
-                pointLight.position.y = 50;
-                pointLight.position.z = 200;
-                pointLight.intensity = 20;
+                        //point light 2
+                        const pointLight2 = new THREE.PointLight(0xFFFFFF);
+                        pointLight2.intensity = 0.8; // Reduced intensity
+                        scene.add(pointLight2);
 
-                // add to the scene
-                scene.add(pointLight);
+                        var directionalLight = new THREE.DirectionalLight(0xffffff);
+                        directionalLight.position.set(1, 1, 1).normalize();
+                        scene.add(directionalLight);
 
+                        function onWindowResize() {
+                            // Update based on canvas holder width
+                            const width = canvasHolder.clientWidth;
+                            const height = width * 0.6;
+                            camera.aspect = width / height;
+                            camera.updateProjectionMatrix();
+                            renderer.setSize(width, height);
+                        }
 
-                //point light 2
-                const pointLight2 =
-                    new THREE.PointLight(0xFFFFFF);
-                pointLight2.intensity = 15;
-                scene.add(pointLight2);
+                        window.addEventListener('resize', onWindowResize);
 
-                var directionalLight = new THREE.DirectionalLight(0xffffff);
-                directionalLight.position.set(1, 1, 1).normalize();
-                scene.add(directionalLight);
+                        var animate = function () {
+                            requestAnimationFrame(animate);
+                            controls.update();
+                            scene.updateMatrixWorld();
+                            var scaler = Math.sin(clock.getElapsedTime());
 
+                            player1.translateX(controller.velocityX);
+                            player1.translateY(controller.velocityY);
+                            player1.translateZ(controller.velocityZ);
+                            cube.rotateX(0.01);
+                            cube.rotateY(0.01);
+                            cube.rotateZ(0.01);
 
+                            var vector = player1.position;
+                            cube.position.set(player1.position.x, player1.position.y, player1.position.z);
 
+                            pointLight.intensity = 1 + 0.5 * scaler; // Adjusted intensity
+                            cube.scale.set(1, 1, 1);
 
+                            //make collisions for cube
+                            if (vector.x + .5 > boundsRadius || -boundsRadius > vector.x - .5) {
+                                controller.velocityX *= -1;
+                            }
+                            if (vector.y + .5 > boundsRadius || -boundsRadius > vector.y - .5) {
+                                controller.velocityY *= -1;
+                            }
+                            if (vector.z + .5 > boundsRadius || -boundsRadius > vector.z - .5) {
+                                controller.velocityZ *= -1;
+                            }
 
+                            player1.updateMatrixWorld()
+                            cube.updateMatrixWorld();
 
+                            renderer.render(scene, camera);
+                        };
 
-                function onWindowResize() {
-                    camera.aspect = window.innerWidth / window.innerHeight;
-                    camera.updateProjectionMatrix();
-                    renderer.setSize(window.innerWidth, window.innerHeight);
-                    render();
-                }
+                        animate();
+                    </script>
+                </section>
 
-                var animate = function () {
-                    requestAnimationFrame(animate);
-                    controls.update();
-                    scene.updateMatrixWorld();
-                    var scaler = Math.sin(clock.getElapsedTime());
-                    //cube.rotation.x += 0.01;
-                    //cube.rotation.y += scaler;
-                    player1.translateX(controller.velocityX);
-                    player1.translateY(controller.velocityY);
-                    player1.translateZ(controller.velocityZ);
-                    cube.rotateX(0.01);
-                    cube.rotateY(0.01);
-                    cube.rotateZ(0.01);
-                    //cube.position.x = player.position.x;
-                    var vector = player1.position;
-                    cube.position.set(player1.position.x, player1.position.y, player1.position.z);
-                    //pointLight.position.set(0,0,0);
-                    pointLight.intensity = 20 + 2 * scaler;
-                    cube.scale = 1;
-                    
-                    //make collisions for cube
-                    //console.log(vector);
-                    if (vector.x + .5 > boundsRadius
-                        || -boundsRadius > vector.x - .5) {
-                        controller.velocityX *= -1;
-                    }
-                    if (vector.y + .5 > boundsRadius
-                        || -boundsRadius > vector.y - .5) {
-                        controller.velocityY *= -1;
-                    }
-                    if (vector.z + .5 > boundsRadius
-                        || -boundsRadius > vector.z - .5) {
-                        controller.velocityZ *= -1;
-                    }
-                    //if (vertex.position.y > collisionCube.innerHeight / 2
-                    //   || vertex.position.y > -collisionCube.innerHeight / 2) {
-                    //    velocityY *= -1;
-                    //}
-                    player1.updateMatrixWorld()
-                    cube.updateMatrixWorld();
+                <section id="unity">
+                    <h1>Unity Projects</h1>
 
-                    renderer.render(scene, camera);
-                    //stats.update();
-                };
+                    <h2>Mystic Slash Prototype1</h2>
+                    <p>This is a demo of an action game I made personally in Unity with my own creations and animations
+                        from Blender and Substance Designer</p>
+                    <p>This game was made using Unity C# and is a Solo project for mine that Started in May and Ended in
+                        July</p>
 
+                    <p>Particles and water textures are from Unity's standard assets.</p>
+                    <p>To download this demo click the link below</p>
+                    <a href="https://drive.google.com/open?id=1x4WbmqU3KmNo7y6zysmP_4xhEBB_DGOi" class="openbtn"
+                        style="display:inline-block; margin-top:1rem;">Click Here to Download</a>
+                </section>
 
+                <section id="myEngines">
+                    <h1>My Engines</h1>
 
+                    <h2>Sprinting Slash 2D Game</h2>
 
-                animate();
-            </script>
-        </div>
+                    <img src="images/level editor preview.png" alt="Sprinting Slash Image" class="gallery-image"
+                        style="max-width: 100%; height: auto;">
+                    <p>This is my 2D game using Capcom's Megaman Zero 3 Sprite (property of Capcom).
+                        It was my attempt to replicate features of the game with my own twist using SDL as a library and
+                        C as A programming language.
+                        This was a fun project to make because it is when I really understood how the game loop worked
+                        alongside collision box behavior</p>
+                    <a href="https://github.com/sma69/SprintingSlash/tree/final" class="openbtn"
+                        style="display:inline-block; margin-top:1rem;">Click here to see the source code</a>
+                </section>
 
-        <div id="unity">
-            <h1>Unity Projects</h1>
-
-            <h2>Mystic Slash Prototype1</h2>
-            <p>This is a demo of an action game I made personally in Unity with my own creations and animations from Blender and Substance Designer</p>
-            <p>This game was made using Unity C# and is a Solo project for mine that Started in May and Ended in July</p>
-
-            <p>Particles and water textures are from Unity's standard assets.</p>
-            <p>To download this demo click the link below</p>
-            <a href="https://drive.google.com/open?id=1x4WbmqU3KmNo7y6zysmP_4xhEBB_DGOi">Click Here to Download</a>
-
-
-        </div>
-
-        <div id="myEngines">
-            <h1>My Engines</h1>
-
-            <h2>Sprinting Slash 2D Game</h2>
-
-            <img src="images/level editor preview.png" alt="Sprinting Slash Image">
-            <p>This is my 2D game using Capcom's Megaman Zero 3 Sprite(property of Capcom), 
-            It was my attempt to replicate features of the game with my own twist using SDL as a library and C as A programming language.
-            This was a fun project to make because it is when I really understood how the game loop worked alongside collision box behanvior</p>
-            <a href="https://github.com/sma69/SprintingSlash/tree/final">Click here to see the source code</a>
-
-
-
-        </div>
-
-
-        <div id="3DScenes">
-
-
+                <div id="3DScenes">
+                </div>
+            </div>
         </div>
     </div>
 
-    <script>
-    function openNav() {
-        if(document.getElementById("sidenav").style.width == "250px"){
-            closeNav();
-            document.getElementById("sidenav-button").textContent = "Open Sidebar";
-            return true;
-        }
-        document.getElementById("sidenav-button").textContent = "Close Sidebar";
-        document.getElementById("sidenav").style.width = "250px";
-        document.getElementById("main").style.marginLeft = "250px";
-    }
-
-    function closeNav() {
-        document.getElementById("sidenav").style.width = "0";
-        document.getElementById("main").style.marginLeft= "0";
-    }
-
-    </script>
 </body>
 
 </html>
