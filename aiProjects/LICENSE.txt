@@ -1,0 +1,17 @@
+Proprietary License - All Rights Reserved
+
+Copyright (c) 2026 Sayyid Ali
+
+Notice of AI-Generated Content:
+Portions or the entirety of the code in this directory were generated or
+assisted by artificial intelligence tools.
+
+Terms and Conditions:
+1. All rights, title, and interest in and to this software and its source code
+   are reserved by the copyright holder.
+2. No permission is granted to copy, modify, distribute, sublicense, publish,
+   or use this software for commercial or non-commercial purposes without the
+   prior written consent of the copyright holder.
+3. This software is provided "as is", without warranty of any kind, express
+   or implied, including but not limited to the warranties of merchantability,
+   fitness for a particular purpose, and noninfringement.

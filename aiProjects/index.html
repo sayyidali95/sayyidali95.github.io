@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Sayyid Ali. All Rights Reserved.
+  Proprietary License - AI-generated / AI-assisted code.
+  See ./LICENSE.txt for full terms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three.js Material Tester</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#14161a; --panel:#1c1f26; --line:#2b303a; --text:#d8dde6; --dim:#8a93a3; --accent:#5aa2ff; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:13px/1.4 system-ui, Segoe UI, sans-serif; overflow:hidden; }
+  #app { display:flex; height:100%; }
+  #view { flex:1; position:relative; min-width:0; }
+  canvas { display:block; width:100%; height:100%; }
+  #hud { position:absolute; left:12px; bottom:10px; color:var(--dim); font-size:12px; pointer-events:none; }
+  #panel { width:320px; background:var(--panel); border-left:1px solid var(--line);
+    overflow-y:auto; padding:14px; }
+  h1 { font-size:15px; margin:0 0 12px; }
+  h2 { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim);
+    margin:18px 0 8px; padding-top:12px; border-top:1px solid var(--line); }
+  .row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .row > label { flex:0 0 108px; color:var(--dim); }
+  .row > .ctl { flex:1; display:flex; align-items:center; gap:6px; min-width:0; }
+  input[type=range] { flex:1; min-width:0; accent-color:var(--accent); }
+  input[type=color] { width:40px; height:24px; padding:0; border:1px solid var(--line); background:none; }
+  select { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line);
+    padding:4px 6px; border-radius:4px; }
+  .val { width:40px; text-align:right; color:var(--dim); font-variant-numeric:tabular-nums; }
+  button { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:4px;
+    padding:5px 10px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  .note { color:var(--dim); font-size:12px; margin:6px 0; }
+
+  /* export dialog */
+  #export-modal { position:fixed; inset:0; background:#000a; display:flex;
+    align-items:center; justify-content:center; z-index:10; }
+  #export-modal[hidden] { display:none; }
+  .dialog { width:min(920px, 94vw); height:min(740px, 90vh); background:var(--panel);
+    border:1px solid var(--line); border-radius:8px; display:flex; flex-direction:column;
+    padding:14px; gap:10px; }
+  .dhead { display:flex; justify-content:space-between; align-items:center; font-size:14px; }
+  .dbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .dbar select { width:auto; min-width:260px; }
+  .tabs { display:flex; gap:6px; }
+  .tabs button.on { border-color:var(--accent); color:var(--accent); }
+  #x-code { flex:1; resize:none; background:var(--bg); color:var(--text); border:1px solid var(--line);
+    border-radius:4px; padding:10px; font:12px/1.45 Consolas, 'Cascadia Mono', monospace;
+    white-space:pre; tab-size:2; }
+  .dfoot { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .spacer { flex:1; }
+  /* header row + help popup */
+  .title-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .title-row h1 { margin:0; }
+  #help-modal { position:fixed; inset:0; background:#000a; display:flex;
+    align-items:center; justify-content:center; z-index:10; }
+  #help-modal[hidden] { display:none; }
+  #help-body { flex:1; overflow-y:auto; padding:4px 14px 14px; line-height:1.55; font-size:13.5px; }
+  #help-body h1 { font-size:22px; margin:12px 0 10px; }
+  #help-body h2 { font-size:16px; text-transform:none; letter-spacing:0; color:var(--text);
+    margin:22px 0 8px; padding-top:14px; border-top:1px solid var(--line); }
+  #help-body h3 { font-size:14px; margin:16px 0 6px; }
+  #help-body p, #help-body ul, #help-body ol { margin:8px 0; }
+  #help-body code { background:var(--bg); padding:1px 5px; border-radius:3px;
+    font:12px Consolas, 'Cascadia Mono', monospace; }
+  #help-body pre { background:var(--bg); border:1px solid var(--line); border-radius:4px;
+    padding:10px; overflow-x:auto; }
+  #help-body pre code { padding:0; }
+  #help-body table { border-collapse:collapse; margin:10px 0; width:100%; }
+  #help-body th, #help-body td { border:1px solid var(--line); padding:6px 8px;
+    text-align:left; vertical-align:top; }
+  #help-body th { background:var(--bg); }
+  #help-body a { color:var(--accent); }
+  /* presets panel */
+  .preset-bar { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  #preset-name { flex:1; min-width:0; background:var(--bg); color:var(--text); border:1px solid var(--line);
+    border-radius:4px; padding:4px 6px; }
+  button:disabled { opacity:.45; cursor:default; }
+  button:disabled:hover { border-color:var(--line); }
+  #x-name { background:var(--bg); color:var(--text); border:1px solid var(--line);
+    border-radius:4px; padding:4px 6px; min-width:220px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view"><div id="hud">Drag to orbit · scroll to zoom · right-drag to pan</div></div>
+  <div id="panel">
+    <div class="title-row">
+      <h1>Material Tester</h1>
+      <button id="help-open" title="How to use this app">Help</button>
+    </div>
+    <h2>Presets</h2>
+    <div id="preset-ctl"></div>
+    <h2>Scene</h2>
+    <div id="scene-ctl"></div>
+    <h2>Material</h2>
+    <div id="mat-ctl"></div>
+    <div class="row"><button id="reset">Reset material</button>
+      <button id="export-open">Export shader code…</button></div>
+  </div>
+</div>
+
+<!-- Help popup: a how-to-use guide (opened by the Help button; see section 13 of the script) -->
+<div id="help-modal" hidden>
+  <div class="dialog">
+    <div class="dhead"><strong>How to use Material Tester</strong><button id="help-close">Close</button></div>
+    <div id="help-body">
+      <p>Try out materials on simple 3D objects, tweak them live, then export the result as shader code or a 3D model.</p>
+
+      <h2>Quick start</h2>
+      <ol>
+        <li>Pick an <strong>Object</strong> and a <strong>Material</strong> at the top of the right-hand panel.</li>
+        <li>Change the sliders and colors under <strong>Material</strong>. The object updates instantly.</li>
+        <li>Choose a <strong>texture</strong> (rock, wood, brick, skin, ...) from the dropdown near the bottom of the material controls.</li>
+        <li>When you like it, press <strong>Export shader code…</strong> to save shaders or a model.</li>
+      </ol>
+
+      <h2>Moving around</h2>
+      <ul>
+        <li><strong>Orbit:</strong> left-click and drag on the 3D view.</li>
+        <li><strong>Zoom:</strong> mouse wheel.</li>
+        <li><strong>Pan:</strong> right-click and drag.</li>
+        <li><strong>Reset camera:</strong> the button under Object (or press <strong>R</strong>) returns to the starting view if you get lost.</li>
+        <li>Turn off <strong>Auto-rotate</strong> if you want the object to hold still while you adjust things.</li>
+      </ul>
+
+      <h2>The top section: scene controls</h2>
+      <ul>
+        <li><strong>Model - Load model...:</strong> open your own <code>.glb</code>, <code>.gltf</code> (self-contained), <code>.obj</code>, <code>.fbx</code> or <code>.stl</code> file, or drop one on the 3D view. It is read in your browser only: nothing is uploaded and nothing is copied into the app's folder. The file's meshes are combined into one object (it appears in the Object list as "Model: name"), centred and scaled to fit. The file's own materials are ignored, so use the Material panel; models without UVs get a simple projection so textures still work.</li>
+        <li><strong>Environment</strong> and <strong>Env intensity:</strong> the reflected "room" lighting. Metals (Standard and Physical with high metalness) look black without it.</li>
+        <li><strong>Ambient light</strong> and <strong>Directional:</strong> the plain fill light and the main light.</li>
+        <li><strong>Background</strong> and <strong>Grid:</strong> backdrop color and the floor grid.</li>
+        <li><strong>Bloom:</strong> a glow around bright areas. It only affects things that are bright enough, so raise a material's <code>emissive</code> color, turn on a <code>rim light</code>, or lower <strong>Bloom threshold</strong>. <strong>Bloom strength</strong> is how intense the glow is and <strong>Bloom radius</strong> how far it spreads. Bloom is a screen effect for viewing here, so it is not included in exported shaders or models.</li>
+      </ul>
+
+      <h2>Which material should I use?</h2>
+      <table>
+        <thead><tr><th>Material</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td>Basic</td><td>Flat, unlit color. Ignores lights, so it never looks shaded.</td></tr>
+          <tr><td>Lambert</td><td>Cheap matte surfaces (chalk, cloth). No shiny highlights.</td></tr>
+          <tr><td>Phong</td><td>Simple shiny surfaces. <code>shininess</code> controls how tight the highlight is.</td></tr>
+          <tr><td>Standard</td><td>Realistic everyday materials. Use <code>roughness</code> and <code>metalness</code>.</td></tr>
+          <tr><td>Physical</td><td>Standard plus extras: <code>clearcoat</code> (car paint), <code>transmission</code> (glass), <code>sheen</code>, <code>iridescence</code>.</td></tr>
+          <tr><td>Toon</td><td>Cartoon look with hard bands of light. <code>steps</code> sets the band count.</td></tr>
+          <tr><td>Matcap</td><td>Lighting baked into an image; looks the same from any angle.</td></tr>
+          <tr><td>Normal</td><td>Shows surface direction as colors. Handy for checking bumps and shape.</td></tr>
+          <tr><td>Depth</td><td>Grayscale distance from the camera: white is near, black is far.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Common material controls</h2>
+      <ul>
+        <li><strong>wireframe:</strong> draw only the mesh edges.</li>
+        <li><strong>flatShading:</strong> show each flat face instead of smooth curves.</li>
+        <li><strong>side:</strong> which faces are drawn. Use <code>Double</code> for the Plane, so it doesn't disappear from behind.</li>
+        <li><strong>opacity:</strong> fade the object out.</li>
+        <li><strong>emissive:</strong> makes the object glow with its own light.</li>
+        <li><strong>rim light:</strong> a fresnel glow that gets brighter toward the object's edges (Lambert, Phong, Standard, Physical and Toon). Turn it on, then set the <code>rim color</code>, <code>rim falloff</code> (higher = thinner rim) and <code>rim intensity</code>.</li>
+        <li><strong>Car Livery</strong> (a texture choice) is made for the <strong>Tuner car</strong> object and its layout, so use it there; tiling is locked to 1 when you pick it. The <strong>Tuner car (livery)</strong> preset sets it all up in one click.</li>
+        <li><strong>tiling X / tiling Y:</strong> how many times the texture repeats across and up the surface. <strong>link X/Y</strong> (on by default) moves both together; turn it off to stretch or squash the pattern, e.g. long wood grain or wide bricks.</li>
+        <li><strong>bump strength:</strong> how deep the texture's surface relief looks.</li>
+      </ul>
+
+      <h2>Textures</h2>
+      <p>The presets are generated in code (Checker, Rock, Wood, Brick, Marble, Concrete, Brushed Metal, Grass, Fabric, Tiles, Skin Light/Dark). Picking one sets a sensible roughness and metalness for Standard and Physical, and resets the color tint to white so the texture shows true. Change the color afterward to tint it. Pick <code>None</code> to remove it.</p>
+      <p>The <strong>Normal</strong> material shows a texture as bump relief only, since it displays normals, not color.</p>
+
+      <h2>Comparing materials</h2>
+      <p>Your settings follow you when you switch material: the texture, tiling, bump, colors, wireframe, side, opacity, roughness and metalness carry over. Flip between Phong, Standard and Toon to see the same look under each shading model.</p>
+      <p><strong>Reset material</strong> puts the current material back to its defaults.</p>
+
+      <h2>Presets</h2>
+      <p>The <strong>Presets</strong> box at the top of the panel has two kinds of preset:</p>
+      <ul>
+        <li><strong>Built-in:</strong> one per texture (Rock, Wood, Brick wall, Marble, Concrete, Brushed steel, Grass, Fabric, Ceramic tiles, Skin light/dark, Tuner car livery, Checker). Each picks a suitable object and material and tunes roughness, gloss, bump and tiling so the texture looks its best. Pick one as a quick starting point, then adjust it.</li>
+        <li><strong>My presets:</strong> type a name next to <strong>Save as</strong> and press <strong>Save</strong> to store your current object, material settings (texture, tiling, bump, rim light, colors, ...) and scene settings (lights, environment, background, grid, bloom). Saving under an existing name overwrites it.</li>
+      </ul>
+      <p>Choose a preset from the dropdown to apply it. <strong>Delete</strong> removes the selected saved preset (click twice to confirm). <strong>Export…</strong> downloads all your saved presets as a <code>.json</code> file and <strong>Import…</strong> loads one back, which is handy for backups or moving to another computer.</p>
+      <p>Saved presets live in this browser. Clearing the browser's site data erases them, so export anything you want to keep. A preset stores the material you were using, not every material's settings.</p>
+
+      <h2>Exporting</h2>
+      <p>Press <strong>Export shader code…</strong>. Type a name in <strong>File name</strong> first if you want something other than the default; it is used for every file you download.</p>
+      <ul>
+        <li><strong>Format dropdown:</strong> standalone GLSL for OpenGL 3.3 or WebGL2, or the raw source three.js compiled. Use the <strong>Vertex</strong>, <strong>Fragment</strong> and <strong>Uniforms &amp; notes</strong> tabs to view the code, then <strong>Copy</strong> or <strong>Download this tab</strong>. The notes tab lists the uniform values to set and the render state to use.</li>
+        <li><strong>glTF (.glb / .gltf):</strong> the best choice for most 3D tools and web viewers. Includes the material and textures.</li>
+        <li><strong>FBX:</strong> for tools that want FBX. If the object has textures you get a <code>.zip</code> with the file and its PNGs; unzip it before importing.</li>
+        <li><strong>OBJ:</strong> the shape only, with no material.</li>
+        <li><strong>Download … (PNG):</strong> buttons for the texture images the shader code uses.</li>
+      </ul>
+      <p>The standalone shaders approximate what you see here (one light plus ambient, a simple sky/ground gradient instead of the environment map), so expect small differences in your own project.</p>
+
+      <h2>Troubleshooting</h2>
+      <ul>
+        <li><strong>The object looks black:</strong> turn <strong>Environment</strong> on, or raise the lights. Metallic materials need something to reflect.</li>
+        <li><strong>The plane vanishes when you orbit:</strong> set <code>side</code> to <code>Double</code>.</li>
+        <li><strong>Texture looks stretched:</strong> that's the object's UV layout (the Torus Knot does it most). Try raising <code>tiling</code>.</li>
+        <li><strong>A control is missing:</strong> each material only shows the controls it supports.</li>
+        <li><strong>The page is blank:</strong> three.js loads from the internet, so check your connection.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Export dialog: filled in by section 11 of the script -->
+<div id="export-modal" hidden>
+  <div class="dialog">
+    <div class="dhead"><strong id="x-title">Export shader code</strong><button id="x-close">Close</button></div>
+    <div class="dbar">
+      <label class="note" for="x-name">File name</label>
+      <input id="x-name" type="text" spellcheck="false" placeholder="file name (no extension)">
+    </div>
+    <div class="dbar">
+      <select id="x-format">
+        <option value="glsl330">OpenGL 3.3 core (GLSL 330)</option>
+        <option value="es300">WebGL2 / OpenGL ES 3.0 (GLSL ES 300)</option>
+        <option value="three">Three.js compiled source (raw)</option>
+      </select>
+      <div class="tabs" id="x-tabs">
+        <button data-tab="vert">Vertex</button>
+        <button data-tab="frag">Fragment</button>
+        <button data-tab="setup">Uniforms &amp; notes</button>
+      </div>
+    </div>
+    <textarea id="x-code" readonly spellcheck="false"></textarea>
+    <div class="dfoot">
+      <span class="note">Model:</span>
+      <button id="x-glb" title="Single file; embeds geometry, material and textures">glTF (.glb)</button>
+      <button id="x-gltf" title="JSON text version of glTF; textures embedded as data URIs">glTF (.gltf)</button>
+      <button id="x-fbx" title="Binary FBX 7.4. With textures it downloads a .zip holding the .fbx and its PNGs">FBX</button>
+      <button id="x-obj" title="Geometry only (positions, normals, UVs)">OBJ (mesh only)</button>
+    </div>
+    <div class="dfoot">
+      <button id="x-copy">Copy</button>
+      <button id="x-dl">Download this tab</button>
+      <span id="x-extra" class="dfoot"></span>
+      <span class="spacer"></span>
+      <span class="note" id="x-status"></span>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+/*
+ * ============================================================================
+ *  MATERIAL TESTER: FILE OUTLINE
+ * ============================================================================
+ *  1. Renderer & scene ......... renderer, camera, orbit controls, lights, grid, bloom
+ *  2. Geometries ............... table of test objects (cube, sphere, ...)
+ *  3. Procedural textures ...... small helpers (matcap, toon gradient)
+ *  4. Texture presets .......... noise helpers + rock/wood/brick/... recipes
+ *  5. Material definitions ..... MATERIALS table: class, defaults, UI params
+ *  6. State & mesh ............. current selection, material cache, setters
+ *  7. UI helpers ............... tiny control builders (select/range/color/check)
+ *  8. Scene panel .............. object, lights, environment, background
+ *  9. Material panel ........... controls rebuilt for the selected material
+ * 10. Presets ................. built-in presets + saved presets (localStorage)
+ * 11. Shader export ............ GLSL generator + export dialog
+ * 12. Render loop .............. resize, auto-rotate, draw
+ * 13. Help popup .............. how-to-use guide (HTML lives in #help-modal)
+ *
+ *  To add a new...
+ *    object   -> add an entry to GEOMETRIES
+ *    material -> add an entry to MATERIALS (params list drives the UI)
+ *    texture  -> add an entry to TEX_PRESETS (a function of u,v -> [r,g,b,height])
+ * ============================================================================
+ */
+
+/* ===========================================================================
+ * 1. RENDERER & SCENE
+ * ======================================================================== */
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#14161a');
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const HOME_CAMERA = [2.8, 1.8, 3.6];                  // where the camera starts (and returns to on reset)
+camera.position.set(...HOME_CAMERA);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+/** Put the camera back at its starting position, looking at the origin (undoes orbit, zoom and pan). */
+function resetCamera() {
+  camera.position.set(...HOME_CAMERA);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+addEventListener('keydown', e => {                    // R resets the camera (not while typing in a field)
+  if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) resetCamera();
+});
+
+// Image-based lighting: a built-in "room" environment, pre-filtered for PBR
+// reflections. Without it, metallic materials look black.
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// Direct lights (ambient fill + one directional "sun")
+const ambient = new THREE.AmbientLight(0xffffff, 0.3);
+const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+sun.position.set(3, 4, 2);
+scene.add(ambient, sun);
+
+const grid = new THREE.GridHelper(10, 20, 0x3a4150, 0x252a33);
+grid.position.y = -1.2;
+scene.add(grid);
+
+// ---- bloom (post-processing) ----
+// Bloom makes bright areas glow. It is built lazily the first time it is switched on, and the
+// normal renderer.render() path is used whenever it is off, so colors stay untouched.
+// Chain: render scene (HDR, 4x MSAA) -> UnrealBloomPass -> OutputPass (tone mapping + sRGB).
+let composer = null, bloomPass = null;
+
+/** Create the composer on first use and size it to the viewport. */
+function ensureComposer() {
+  if (composer) return;
+  const pr = renderer.getPixelRatio();
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, target);
+  composer.setPixelRatio(pr);
+  composer.setSize(view.clientWidth, view.clientHeight);
+  composer.addPass(new RenderPass(scene, camera));
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(view.clientWidth, view.clientHeight), 0.8, 0.4, 0.85);
+  composer.addPass(bloomPass);
+  composer.addPass(new OutputPass());
+}
+
+/* ===========================================================================
+ * 2. GEOMETRIES
+ *    name -> factory. A factory is called each time the object is selected,
+ *    so the old geometry can be disposed safely.
+ * ======================================================================== */
+/**
+ * A simple low-poly car, built from a few flat-faced boxes and 10-sided wheels merged into one
+ * geometry (so it has normals + UVs like the other objects). Length runs along X, front at +X.
+ */
+function lowPolyCar() {
+  const parts = [];
+  const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); parts.push(g); return g; };
+  box(4.0, 0.7, 1.8, 0, 0.55, 0);                         // lower body
+  // cabin: a box whose top is pulled in to give sloped windshield / rear window
+  const cab = new THREE.BoxGeometry(2.1, 0.7, 1.6);
+  const cp = cab.attributes.position;
+  for (let i = 0; i < cp.count; i++) {
+    if (cp.getY(i) > 0) { cp.setX(i, cp.getX(i) * 0.6); cp.setZ(i, cp.getZ(i) * 0.88); }
+  }
+  cab.translate(-0.25, 1.25, 0); cab.computeVertexNormals(); parts.push(cab);
+  box(0.18, 0.32, 1.9, 2.0, 0.45, 0);                     // front bumper
+  box(0.18, 0.32, 1.9, -2.0, 0.45, 0);                    // rear bumper
+  box(0.1, 0.16, 0.34, 2.03, 0.72, 0.6);                  // headlights
+  box(0.1, 0.16, 0.34, 2.03, 0.72, -0.6);
+  box(0.1, 0.16, 0.34, -2.03, 0.72, 0.6);                 // tail lights
+  box(0.1, 0.16, 0.34, -2.03, 0.72, -0.6);
+  for (const x of [-1.25, 1.25]) for (const z of [-0.95, 0.95]) {   // wheels
+    const w = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 10);
+    w.rotateX(Math.PI / 2); w.translate(x, 0.45, z); parts.push(w);
+  }
+  const g = mergeGeometries(parts);
+  parts.forEach(p => p.dispose());
+  g.center(); g.scale(0.55, 0.55, 0.55);
+  return g;
+}
+
+/**
+ * A street-tuner car in the Need for Speed: Underground mold (about 3.5k triangles): low, wide,
+ * flared fenders, big low-profile spoked wheels, side skirts, front splitter, hood scoop and a
+ * GT wing on uprights. The body is lofted from cross-sections along its length: each section is
+ * a rounded box whose bottom rises into the wheel arches, whose top follows a hood / windshield /
+ * fastback-roof profile, and whose greenhouse (above the beltline) narrows inward. Sections are
+ * placed only where the shape bends. Everything merges into one geometry with normals and UVs.
+ * Front points to +X.
+ */
+function tunerCar() {
+  const L = 4.4, HW = 0.93, SEG_R = 28;
+
+  // smooth 1-D curve through [x, y] control points (cubic Hermite, clamped at the ends)
+  const spline = pts => x => {
+    if (x <= pts[0][0]) return pts[0][1];
+    if (x >= pts.at(-1)[0]) return pts.at(-1)[1];
+    let i = 0; while (x > pts[i + 1][0]) i++;
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    const a = pts[i - 1] || pts[i], b = pts[i + 2] || pts[i + 1];
+    const m0 = (y1 - a[1]) / (x1 - a[0]), m1 = (b[1] - y0) / (b[0] - x0);
+    const h = x1 - x0, t = (x - x0) / h, t2 = t * t, t3 = t2 * t;
+    return (2*t3 - 3*t2 + 1) * y0 + (t3 - 2*t2 + t) * h * m0 + (-2*t3 + 3*t2) * y1 + (t3 - t2) * h * m1;
+  };
+  const belt  = spline([[-2.2,.82],[-2.0,.90],[-1.5,.92],[-.4,.92],[.5,.91],[1.0,.90],[1.5,.84],[1.9,.77],[2.2,.72]]);
+  const roofC = spline([[-1.45,.92],[-1.1,1.07],[-.6,1.25],[-.2,1.33],[.3,1.32],[.75,1.12],[1.05,.90]]);
+  const roof  = x => (x > -1.45 && x < 1.05) ? Math.max(belt(x), roofC(x)) : belt(x);
+  const WHEEL_R = 0.38, WHEEL_X = 1.35, ARCH = 0.46;
+  const under = x => {                                   // low ride height, lifted into the wheel arches
+    let y = 0.14;
+    for (const xw of [-WHEEL_X, WHEEL_X]) {
+      const d = Math.abs(x - xw);
+      if (d < ARCH) y = Math.max(y, WHEEL_R + Math.sqrt(ARCH * ARCH - d * d) * 0.75);
+    }
+    return y;
+  };
+  const halfW = x => {                                   // wide body, with bulging fender flares at the wheels
+    let w = HW;
+    for (const xw of [-WHEEL_X, WHEEL_X]) { const d = (x - xw) / 0.62; if (Math.abs(d) < 1) w += 0.07 * (1 - d * d); }
+    return w;
+  };
+
+  // ---- body: sections of SEG_R+1 points (the seam sits on the underside) ----
+  const pos = [], uv = [], idx = [];
+  const sg = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+  // Sections: a uniform run along the body, a quarter-circle of sections rounding off each end
+  // (a blunt bumper face rather than a pointed tip), plus a cluster at each wheel arch.
+  const R_FRONT = 0.26, R_REAR = 0.2, xs = [];
+  for (let i = 0; i <= 15; i++) xs.push(-(L / 2 - R_REAR) + i * ((L - R_REAR - R_FRONT) / 15));
+  for (let k = 1; k <= 5; k++) {
+    const a = k * Math.PI / 10;
+    xs.push(L / 2 - R_FRONT + R_FRONT * Math.sin(a));
+    xs.push(-(L / 2 - R_REAR) - R_REAR * Math.sin(a));
+  }
+  for (const xw of [-WHEEL_X, WHEEL_X])
+    for (const d of [-0.47, -0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45, 0.47]) xs.push(xw + d);
+  xs.sort((a, b) => a - b);
+  const stations = xs.filter((x, i) => i === 0 || x - xs[i - 1] > 0.02);
+  const SEG_X = stations.length - 1;
+  for (let i = 0; i <= SEG_X; i++) {
+    const x = stations[i];
+    const e = x > 0 ? (x - (L / 2 - R_FRONT)) / R_FRONT : (-x - (L / 2 - R_REAR)) / R_REAR;   // 0..1 inside an end cap
+    const tau = e > 0 ? Math.sqrt(Math.max(0, 1 - e * e)) : 1;          // quarter-circle rounding of the ends
+    const yb = under(x), bl = belt(x), yt = Math.max(roof(x), yb + 0.12), hw = halfW(x);
+    const yc = (yb + bl) / 2;
+    // squarer sections (flat panels, defined edges) for hood and trunk, rounder where the cabin rises
+    const n = 7 - 2.5 * Math.min(1, (yt - bl) / 0.3);
+    for (let j = 0; j <= SEG_R; j++) {
+      // spacing around the section: sparse on the (hidden) underside, denser over the shoulders and roof
+      const t = j / SEG_R, th = -Math.PI / 2 + 2 * Math.PI * (t - 0.6 / (2 * Math.PI) * Math.sin(2 * Math.PI * t));
+      const cu = sg(Math.cos(th), 2 / n), su = sg(Math.sin(th), 2 / n);
+      let y = yb + (su + 1) / 2 * (yt - yb);
+      const w = y > bl ? Math.max(hw * 0.62, hw - 0.62 * (y - bl)) : hw;   // tumblehome above the beltline
+      let z = cu * w;
+      y = yc + (y - yc) * tau; z *= tau;
+      pos.push(x, y, z); uv.push(x / L + 0.5, 0.9 * (th + Math.PI / 2) / (2 * Math.PI));
+    }
+  }
+  for (let i = 0; i < SEG_X; i++) for (let j = 0; j < SEG_R; j++) {
+    const a = i * (SEG_R + 1) + j, b = a + SEG_R + 1;
+    idx.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  const body = new THREE.BufferGeometry();
+  body.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  body.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  body.setIndex(idx);
+  body.computeVertexNormals();
+  const parts = [body];
+  // Loose parts (wheels, wing, splitter, ...) get their UVs squeezed into a swatch of the texture
+  // (see carLivery): [u0, u1, v0, v1]. CARBON is the weave swatch, PLATE is the license plate.
+  const CARBON = [0.02, 0.5, 0.915, 0.985], PLATE = [0.6, 0.9, 0.92, 0.99];
+  const toSwatch = (g, [u0, u1, v0, v1]) => {
+    const t = g.attributes.uv;
+    for (let i = 0; i < t.count; i++) t.setXY(i, u0 + (u1 - u0) * t.getX(i), v0 + (v1 - v0) * t.getY(i));
+    return g;
+  };
+  const box = (w, h, d, x, y, z, rz = 0, swatch = CARBON) => {
+    const g = new THREE.BoxGeometry(w, h, d); if (rz) g.rotateZ(rz); g.translate(x, y, z);
+    parts.push(toSwatch(g, swatch)); return g;
+  };
+
+  // ---- wheels: half of a low-profile tire + recessed rim (inner side is hidden), with 5 spokes ----
+  const prof = [[0,0],[.38,0],[.375,.09],[.34,.14],[.30,.14],[.285,.07],[0,.07]].map(([r, h]) => new THREE.Vector2(r, h));
+  for (const x of [-WHEEL_X, WHEEL_X]) for (const side of [-1, 1]) {
+    const wheel = [new THREE.LatheGeometry(prof, 16)];
+    for (let k = 0; k < 5; k++) {                          // spokes, in the wheel's local frame (axis = Y)
+      const sp = new THREE.BoxGeometry(0.22, 0.035, 0.06);
+      sp.translate(0.15, 0.09, 0); sp.rotateY(k * Math.PI * 2 / 5); wheel.push(sp);
+    }
+    for (const g of wheel) { toSwatch(g, CARBON); g.rotateX(side * Math.PI / 2); g.translate(x, WHEEL_R, side * 0.85); parts.push(g); }
+  }
+
+  // ---- body kit ----
+  for (const z of [-1, 1]) {
+    box(1.7, 0.16, 0.12, 0, 0.2, z * (HW + 0.005));         // side skirts
+    box(0.14, 0.09, 0.19, 0.8, belt(0.8) + 0.07, z * 0.92);  // mirrors
+    box(0.05, 0.26, 0.05, -1.8, belt(-1.8) + 0.1, z * 0.55);   // wing uprights
+  }
+  box(0.02, 0.13, 0.52, 2.195, (under(2.2) + belt(2.2)) / 2, 0, 0, PLATE);   // front license plate, on the bumper face
+  box(0.3, 0.04, 1.6, 2.1, 0.13, 0);                      // front splitter
+  box(0.3, 0.1, 1.5, -2.12, 0.2, 0);                        // rear diffuser lip
+  box(0.55, 0.07, 0.42, 1.2, belt(1.2) + 0.035, 0);         // hood scoop
+  box(0.38, 0.04, 1.8, -1.82, belt(-1.8) + 0.25, 0, -0.1);    // GT wing, angled slightly
+
+  const g = mergeGeometries(parts);
+  parts.forEach(p => p.dispose());
+  g.center(); g.scale(0.55, 0.55, 0.55);
+  return g;
+}
+
+const GEOMETRIES = {
+  Cube:        () => new THREE.BoxGeometry(1.5, 1.5, 1.5, 4, 4, 4),
+  Sphere:      () => new THREE.SphereGeometry(1, 64, 48),
+  Torus:       () => new THREE.TorusGeometry(0.9, 0.38, 32, 96),
+  'Torus Knot':() => new THREE.TorusKnotGeometry(0.8, 0.28, 200, 32),
+  Cone:        () => new THREE.ConeGeometry(1, 1.8, 48),
+  Cylinder:    () => new THREE.CylinderGeometry(0.8, 0.8, 1.8, 48),
+  Icosahedron: () => new THREE.IcosahedronGeometry(1.1, 1),
+  Plane:       () => new THREE.PlaneGeometry(2.2, 2.2, 8, 8),
+  'Low-poly car': lowPolyCar,
+  'Tuner car':    tunerCar,
+};
+
+/* ===========================================================================
+ * 3. SMALL PROCEDURAL TEXTURES
+ *    Generated on a canvas so the app needs no image files.
+ * ======================================================================== */
+
+/** Purple shaded-sphere image used by MeshMatcapMaterial (lighting is "baked" into it). */
+function matcapTexture() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(s*.38, s*.34, s*.04, s/2, s/2, s*.5);
+  grad.addColorStop(0, '#ffffff'); grad.addColorStop(.35, '#c9b8ff');
+  grad.addColorStop(.75, '#4a2f8f'); grad.addColorStop(1, '#120a2b');
+  g.fillStyle = grad; g.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+/** Legacy 8x8 checker canvas texture (the "Checker" preset supersedes it; currently unused). */
+function checkerTexture() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d');
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    g.fillStyle = (x + y) % 2 ? '#ffffff' : '#555a66'; g.fillRect(x*32, y*32, 32, 32);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+/* ===========================================================================
+ * 4. TEXTURE PRESETS
+ *    Each preset is a function of (u, v) in [0,1) returning [r, g, b, height]
+ *    (colors 0-255, height 0-1). Noise is periodic so textures tile seamlessly.
+ * ======================================================================== */
+
+// ---- math helpers ----
+/** Positive modulo (works for negative numbers, unlike %). */
+const mod = (a, n) => ((a % n) + n) % n;
+/** Linear interpolation between a and b. */
+const lerp = (a, b, t) => a + (b - a) * t;
+/** Blend two [r,g,b] colors. */
+const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+/** Smoothstep: 0 below a, 1 above b, eased in between. */
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// ---- noise ----
+/** Deterministic pseudo-random number in [0,1) for an integer lattice point. */
+function hash(x, y) {
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+/** Smooth value noise that repeats every px (x) and py (y) lattice cells. */
+function vn(x, y, px, py) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = hash(mod(ix, px), mod(iy, py)), b = hash(mod(ix + 1, px), mod(iy, py));
+  const c = hash(mod(ix, px), mod(iy + 1, py)), d = hash(mod(ix + 1, px), mod(iy + 1, py));
+  return lerp(lerp(a, b, sx), lerp(c, d, sx), sy);
+}
+/**
+ * Fractal noise: `oct` layers of vn() at doubling frequency, normalised to 0-1.
+ * fu / fv = base frequency across u / v (use integers so it tiles).
+ * Unequal fu/fv stretches the pattern (e.g. wood grain, brushed metal).
+ */
+function fbm(u, v, fu, fv, oct = 5) {
+  let s = 0, a = .5, n = 0;
+  for (let o = 0; o < oct; o++) {
+    const k = 2 ** o; s += a * vn(u * fu * k, v * fv * k, fu * k, fv * k); n += a; a *= .5;
+  }
+  return s / n;
+}
+// ---- the presets ----
+// fn(u,v) -> [r,g,b,height]; rough/metal are applied to PBR materials on select.
+const TEX_PRESETS = {
+  // Two-tone 8x8 squares: handy for checking UV mapping.
+  Checker: { rough:.6, metal:0, fn:(u, v) => {
+    const c = (Math.floor(u * 8) + Math.floor(v * 8)) & 1; return c ? [240,240,240,1] : [85,90,102,0]; } },
+  // Blotchy grey stone: layered noise for tone, ridged noise for dark cracks, per-pixel speckle.
+  Rock: { rough:.9, metal:0, fn:(u, v) => {
+    const n = smooth(.2, .8, fbm(u, v, 6, 6, 7)), r = Math.abs(fbm(u + .31, v + .17, 5, 5, 4) - .5) * 2;
+    const crack = smooth(0, .05, r), sp = (hash(Math.floor(u * 512), Math.floor(v * 512)) - .5) * .2;
+    const c = mix3([40,38,36], [138,130,120], n); const k = (.25 + .75 * crack) + sp;
+    return [c[0]*k, c[1]*k, c[2]*k, n * .8 * crack + .1]; } },
+  // Warped growth rings (sine of a distorted coordinate) plus fine streaky grain.
+  Wood: { rough:.6, metal:0, fn:(u, v) => {
+    const warp = fbm(u, v, 2, 2, 4), ring = u * 7 + warp * 2.5;
+    const tone = Math.pow(.5 + .5 * Math.sin(ring * Math.PI * 2), 1.4);
+    const grain = fbm(u, v, 64, 2, 3);
+    const c = mix3([88,52,26], [196,146,86], Math.min(1, tone * .75 + grain * .4));
+    return [c[0], c[1], c[2], grain * .6 + tone * .2]; } },
+  // 4x8 running-bond bricks: alternate rows offset by half a brick, per-brick tint, recessed mortar.
+  Brick: { rough:.85, metal:0, fn:(u, v) => {
+    const y = v * 8, row = Math.floor(y), fy = y - row, x = u * 4 + (row & 1) * .5, col = Math.floor(x), fx = x - col;
+    const e = Math.min(Math.min(fx, 1 - fx) * 2, Math.min(fy, 1 - fy));   // normalised-ish edge distance
+    const m = 1 - smooth(.04, .09, e), nz = fbm(u, v, 16, 16, 4);
+    const vr = hash(mod(col, 4) + 17, row), b = [150 + vr * 45, 62 + vr * 20, 48 + vr * 10];
+    const mortar = [172, 166, 154], c = mix3(b, mortar, m), k = .75 + .45 * nz;
+    return [c[0]*k, c[1]*k, c[2]*k, lerp(.6 + nz * .4, .05, m)]; } },
+  // Pale stone with dark veins: a diagonal sine wave distorted by noise, sharpened into thin lines.
+  Marble: { rough:.15, metal:0, fn:(u, v) => {
+    const n = fbm(u, v, 3, 3, 5), t = Math.sin(Math.PI * 2 * (u * 2 + v) + n * 10);
+    const vein = Math.pow(1 - Math.abs(t), 10), c = mix3([238,238,242], [55,58,70], vein * .85);
+    return [c[0], c[1], c[2], .5 + n * .05]; } },
+  // Grey cement: low-frequency mottling, fine grit, and occasional dark pits.
+  Concrete: { rough:.95, metal:0, fn:(u, v) => {
+    const n = fbm(u, v, 8, 8, 6), s = fbm(u, v, 128, 128, 2), pit = vn(u * 64, v * 64, 64, 64) > .83 ? .55 : 1;
+    const g = (112 + n * 70 + (s - .5) * 40) * pit; return [g, g, g * .98, n * pit]; } },
+  // Noise stretched hard along v gives fine parallel scratches. Fully metallic.
+  'Brushed Metal': { rough:.35, metal:1, fn:(u, v) => {
+    const n = fbm(u, v, 2, 128, 3), g = 150 + (n - .5) * 90; return [g * .95, g, g * 1.05, n * .3]; } },
+  // Vertical blade streaks blended between dark and light green, with broad patchiness.
+  Grass: { rough:.9, metal:0, fn:(u, v) => {
+    const a = fbm(u, v, 96, 12, 3), n = fbm(u, v, 6, 6, 3), c = mix3([26,62,16], [118,176,52], a * .65 + n * .35);
+    return [c[0], c[1], c[2], a]; } },
+  // Over/under woven threads on a 40x40 checkerboard of crossings, blue, with slight noise.
+  Fabric: { rough:.95, metal:0, fn:(u, v) => {
+    const N = 40, fx = u * N - Math.floor(u * N), fy = v * N - Math.floor(v * N);
+    const k = (Math.floor(u * N) + Math.floor(v * N)) & 1, h = k ? Math.sin(Math.PI * fx) : Math.sin(Math.PI * fy);
+    const nz = .85 + .3 * fbm(u, v, 64, 64, 2), s = (.4 + .6 * h) * nz;
+    return [46 * s * 1.3, 88 * s * 1.3, 160 * s * 1.3, h]; } },
+  // 4x4 glossy ceramic tiles with slight per-tile tint and recessed grey grout.
+  Tiles: { rough:.15, metal:0, fn:(u, v) => {
+    const x = u * 4, y = v * 4, fx = x - Math.floor(x), fy = y - Math.floor(y);
+    const e = Math.min(fx, 1 - fx, fy, 1 - fy), g = 1 - smooth(.025, .045, e);
+    const tint = hash(Math.floor(x), Math.floor(y)) * .12, t = [225 - tint * 80, 238 - tint * 40, 238 - tint * 30];
+    const c = mix3(t, [92, 92, 92], g); return [c[0], c[1], c[2], 1 - g]; } },
+  // Human skin (light / dark): base tone with soft blush patches, fine pores and faint creases.
+  'Skin (Light)': skinPreset([208, 160, 134], [196, 120, 106], .55),
+  'Skin (Dark)':  skinPreset([98, 64, 46],   [124, 72, 52],   .5),
+  // Racing livery laid out for the "Tuner car" object's UVs (see carLivery below).
+  'Car Livery': carLivery(),
+};
+
+/**
+ * Build a skin preset from a base tone and a blush tone (both [r,g,b]).
+ * Layers: large tonal variation, redder blush patches, dark pore dots, soft crease lines.
+ * The height output drives the bump map (pores dip, fine noise adds micro-relief).
+ */
+function skinPreset(base, blush, rough) {
+  return { rough, metal:0, fn:(u, v) => {
+    const tone = fbm(u, v, 4, 4, 4),                       // broad lightness variation
+          patch = fbm(u + .2, v + .7, 6, 6, 3),            // where blush shows through
+          pore  = smooth(.8, .97, vn(u * 256, v * 256, 256, 256)) * .8,   // small, sparse dots
+          fine  = fbm(u, v, 96, 96, 2),                    // micro-relief
+          crease = 1 - smooth(0, .04, Math.abs(fbm(u + .5, v, 24, 6, 3) - .5) * 2);
+    const c = mix3(base, blush, smooth(.35, .75, patch) * .6);
+    const k = (.93 + .14 * tone) * (1 - .18 * pore) * (1 - .1 * crease);
+    return [c[0] * k, c[1] * k, c[2] * k, .6 + (fine - .5) * .3 - pore * .35 - crease * .15];
+  } };
+}
+/**
+ * Racing livery for the "Tuner car" object. It is laid out for that mesh's UVs:
+ *   body  : u runs rear -> front along the car, v goes around the body (0.0 = underside,
+ *           0.45 = top centre, 0.9 = back to the underside), using the lower 90% of the image.
+ *   top 10%: swatches for the loose parts: carbon weave (wheels, wing, splitter, skirts, mirrors)
+ *           and the front license plate.
+ * Paint is deep blue with twin white stripes, an orange side slash, panel lines, a carbon roof,
+ * and lamps. Because it is tied to the mesh layout, keep tiling at 1 (it is locked when picked).
+ */
+function carLivery() {
+  const weave = (u, g) => {                                  // twill carbon weave, returns 0..1 shine
+    const N = 60, x = u * N, y = g * N, fx = x - Math.floor(x), fy = y - Math.floor(y);
+    return ((Math.floor(x) + Math.floor(y)) & 1) ? Math.sin(Math.PI * fx) : Math.sin(Math.PI * fy);
+  };
+  const carbon = (u, g) => { const h = weave(u, g), k = 14 + 34 * h; return [k, k, k * 1.08, .42 + .3 * h]; };
+  const line = (x, x0) => 1 - smooth(.0014, .0032, Math.abs(x - x0));   // thin panel gap
+  return { rough:.3, metal:.45, tile1:true,
+    // text on the license plate (drawn on top of the pixel pass)
+    paint(cg, bg, S) {
+      const x0 = .6 * S, w = .3 * S, y0 = .01 * S, h = .07 * S;
+      for (const [ctx, ink, edge] of [[cg, '#15171c', '#15171c'], [bg, '#ffffff', '#000000']]) {
+        ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.strokeRect(x0 + 2, y0 + 2, w - 4, h - 4);
+        ctx.fillStyle = ink; ctx.font = 'bold 22px Arial, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('RACER 07', x0 + w / 2, y0 + h / 2 + 1);
+      }
+    },
+    fn:(u, v) => {
+      const g = 1 - v;                                       // image rows run top-down; geometry v runs bottom-up
+      if (g >= .9) {                                         // swatches for the loose parts
+        if (u > .6 && u < .9 && g > .92 && g < .99) return [238, 238, 230, .5];   // plate
+        const c = carbon(u, g); return u < .6 ? c : [30, 30, 34, .5];
+      }
+      const a = g / .9, s = a < .5 ? a : 1 - a, dt = .5 - s;   // s: 0 underside .. .25 side .. .5 top
+      const flake = fbm(u, a, 96, 96, 2) - .5;
+      let c = mix3([12, 28, 112], [30, 64, 196], smooth(.1, .45, s) * .8 + .2 * fbm(u, a, 3, 3, 3));
+      c = [c[0] + flake * 26, c[1] + flake * 26, c[2] + flake * 40];
+      let h = .5;
+      if (s < .07) { c = [26, 26, 30]; }                      // underbody
+      // twin racing stripes down the hood and trunk, carbon roof panel between them
+      const roof = smooth(.31, .34, u) * (1 - smooth(.6, .63, u)) * (1 - smooth(.085, .1, dt));
+      if (dt > .012 && dt < .042) { c = [244, 244, 246]; h = .56; }
+      else if (dt >= .042 && dt < .05) { c = [255, 110, 12]; h = .56; }
+      // orange / white slash on the sides
+      const t = u + 1.1 * s;
+      if (s > .12 && s < .4 && u > .14 && u < .72) {
+        if (t > .62 && t < .70) { c = [255, 110, 12]; h = .56; } else if (t > .715 && t < .735) { c = [244, 244, 246]; h = .56; }
+      }
+      if (s > .085 && s < .105 && u > .2 && u < .8) { c = [244, 244, 246]; h = .56; }    // rocker stripe
+      // headlights (front, high u) and taillights (rear, low u)
+      // (the ends are rounded caps, so the lamps sit near the outer corners, not at the very tip)
+      const lamp = (uc, sc) => { const du = (u - uc) / .013, ds = (s - sc) / .06; return du * du + ds * ds < 1; };
+      if (lamp(.953, .3)) c = [255, 244, 190];
+      if (lamp(.032, .3)) c = [214, 20, 32];
+      // carbon roof (blended in)
+      if (roof > 0) { const k = carbon(u, g); c = mix3(c, k, roof); h = lerp(h, k[3], roof); }
+      // panel gaps: cowl, doors, trunk lid
+      const gap = Math.max(s > .1 ? line(u, .744) : 0, (s > .12 && s < .4) ? Math.max(line(u, .61), line(u, .41)) : 0, s > .38 ? line(u, .175) : 0);
+      c = mix3(c, [6, 8, 14], gap); h = lerp(h, .12, gap);
+      return [c[0], c[1], c[2], h];
+    } };
+}
+// ---- baking presets into textures ----
+const texCache = {};   // preset name -> { color: canvas, height: canvas } (baked once, reused)
+
+/** Evaluate a preset over a 512x512 grid and return its color + height canvases (cached). */
+function getPresetTextures(name) {
+  if (texCache[name]) return texCache[name];
+  const S = 512, P = TEX_PRESETS[name];
+  const cc = document.createElement('canvas'), bc = document.createElement('canvas');
+  cc.width = cc.height = bc.width = bc.height = S;
+  const cg = cc.getContext('2d'), bg = bc.getContext('2d');
+  const ci = cg.createImageData(S, S), bi = bg.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const [r, g, b, h] = P.fn(x / S, y / S), i = (y * S + x) * 4, hv = Math.min(255, Math.max(0, h * 255));
+    ci.data[i] = r; ci.data[i+1] = g; ci.data[i+2] = b; ci.data[i+3] = 255;
+    bi.data[i] = bi.data[i+1] = bi.data[i+2] = hv; bi.data[i+3] = 255;
+  }
+  cg.putImageData(ci, 0, 0); bg.putImageData(bi, 0, 0);
+  P.paint?.(cg, bg, S);                                   // optional hand-drawn details (e.g. license plate text)
+  return texCache[name] = { color:cc, height:bc };
+}
+/** Wrap a canvas as a repeating, anisotropic THREE texture. `srgb` for color data, off for height. */
+function makeTex(canvas, srgb) {
+  const t = new THREE.CanvasTexture(canvas);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+/**
+ * Assign a preset to material `m` ('None' clears it).
+ * Creates per-material texture instances (so tiling can differ between materials),
+ * applies the stored tiling/bump values from `entry.extra`, resets the tint to white,
+ * and sets roughness/metalness on PBR materials.
+ */
+/** Fill in repeatX/repeatY/tileLink on `ex`, converting the old single `repeat` value if present. */
+function normTile(ex) {
+  if (ex.repeatX == null) ex.repeatX = ex.repeat ?? 1;
+  if (ex.repeatY == null) ex.repeatY = ex.repeat ?? ex.repeatX;
+  delete ex.repeat;
+  if (ex.tileLink == null) ex.tileLink = ex.repeatX === ex.repeatY;
+  return ex;
+}
+/** Texture repeat as [x, y] for the extras object `ex`. */
+const tileOf = ex => { normTile(ex); return [ex.repeatX, ex.repeatY]; };
+/** Push the tiling stored in `ex` into the material's color and bump textures. */
+function applyTiling(m, ex) {
+  const [x, y] = tileOf(ex);
+  m.map?.repeat.set(x, y); m.bumpMap?.repeat.set(x, y);
+}
+function applyTexturePreset(m, name, entry) {
+  // Not every material has every slot (e.g. MeshNormalMaterial has a bump map but no color map)
+  m.map?.dispose(); m.bumpMap?.dispose();
+  if ('map' in m) m.map = null;
+  if ('bumpMap' in m) m.bumpMap = null;
+  const P = TEX_PRESETS[name];
+  if (P) {
+    const t = getPresetTextures(name);
+    if ('map' in m) m.map = makeTex(t.color, true);
+    if ('bumpMap' in m) { m.bumpMap = makeTex(t.height, false); m.bumpScale = entry.extra.bump ?? 2; }
+    if (P.tile1) Object.assign(entry.extra, { repeatX: 1, repeatY: 1, tileLink: true });   // layout-specific texture
+    applyTiling(m, entry.extra);
+    if (m.color) m.color.set('#ffffff');
+    if ('roughness' in m) { m.roughness = P.rough; m.metalness = P.metal; }
+  }
+  m.needsUpdate = true;
+}
+/** N-step greyscale ramp with nearest filtering: gives MeshToonMaterial its hard shading bands. */
+function gradientMap(steps) {
+  const data = new Uint8Array(steps);
+  for (let i = 0; i < steps; i++) data[i] = Math.round(255 * (i + 1) / steps);
+  const t = new THREE.DataTexture(data, steps, 1, THREE.RedFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
+}
+const matcap = matcapTexture();
+const checker = checkerTexture();
+
+/* ===========================================================================
+ * 5. MATERIAL DEFINITIONS
+ *
+ *  Each MATERIALS entry:
+ *    cls     THREE material class
+ *    init    default property values applied on creation
+ *    note    one-line description shown in the panel
+ *    custom  optional (material) => void for setup that init can't express
+ *    params  list that drives the UI. Param shapes:
+ *      { key, type:'color' }                          material[key] is a Color
+ *      { key, type:'range', min, max, step }          numeric slider
+ *      { key, type:'bool' }                           checkbox (triggers needsUpdate)
+ *      { key, type:'select', options:{label:value} }  dropdown of enum values
+ *      { key, type:'custom', kind:'bool'|'range'|'select', apply(m, v, entry) }
+ *                                                     not a plain property; apply() does the work
+ *    Optional on any param: only:[material names], needs:'prop', rebuild:true,
+ *    transparentOn:true (opacity slider flips material.transparent).
+ * ======================================================================== */
+const SIDES = { Front: THREE.FrontSide, Back: THREE.BackSide, Double: THREE.DoubleSide };
+
+// ---- shared param groups (spread into the MATERIALS entries below) ----
+
+// ---- rim light (fresnel glow) ----
+// Adds a glow that grows toward silhouette edges: rim = (1 - N.V)^power. It is injected into
+// three's own shader through onBeforeCompile, as extra emissive light, so it works with the
+// material's normal map / bump map / flat shading. Only the lit materials support it.
+const RIM_MATERIALS = ['Lambert', 'Phong', 'Standard', 'Physical', 'Toon'];
+
+/** Give a material the rim-light shader hook (starts switched off: intensity 0). */
+function installRim(m) {
+  const u = { color:{ value:new THREE.Color('#66ccff') }, power:{ value:3 }, intensity:{ value:0 } };
+  m.userData.rim = u;
+  m.onBeforeCompile = shader => {
+    shader.uniforms.uRimColor = u.color;
+    shader.uniforms.uRimPower = u.power;
+    shader.uniforms.uRimIntensity = u.intensity;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform vec3 uRimColor;
+uniform float uRimPower;
+uniform float uRimIntensity;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  {
+    // N.V in view space (vViewPosition points from the surface to the camera)
+    float rimF = pow(1.0 - saturate(dot(normalize(normal), normalize(vViewPosition))), uRimPower);
+    totalEmissiveRadiance += uRimColor * rimF * uRimIntensity;
+  }`);
+  };
+}
+/** Push the rim settings stored in `ex` (entry.extra) into the material's uniforms. */
+function applyRim(m, ex) {
+  const u = m.userData.rim; if (!u) return;
+  u.intensity.value = ex.rimEnabled ? (ex.rimIntensity ?? 1.5) : 0;
+  u.power.value = ex.rimPower ?? 3;
+  u.color.value.set(ex.rimColor ?? '#66ccff');
+}
+const rimOn = entry => !!entry.extra.rimEnabled;     // used to hide the dependent controls
+
+// Controls appended to every material, filtered per material by `only` / `needs`
+const common = [
+  { key:'wireframe', type:'bool' },
+  { key:'flatShading', type:'bool', only:['Phong','Standard','Physical','Toon','Normal','Matcap'] },
+  { key:'side', type:'select', options:SIDES },
+  { key:'opacity', type:'range', min:0, max:1, step:.01, transparentOn:true },
+  { key:'texture', type:'custom', label:'texture', kind:'select', value:'None', rebuild:true,
+    options:['None', ...Object.keys(TEX_PRESETS)],
+    apply:(m, v, entry) => applyTexturePreset(m, v, entry),
+    only:['Basic','Lambert','Phong','Standard','Physical','Toon','Normal'] },   // Normal: bump relief only
+  // tiling: X and Y sliders; with "link X/Y" on, moving one moves the other (synced in buildMaterialUI)
+  { key:'tileLink', type:'custom', label:'link X/Y', kind:'bool', value:true, tile:true,
+    apply:(m, v, entry) => { if (v) entry.extra.repeatY = entry.extra.repeatX; applyTiling(m, entry.extra); },
+    only:['Basic','Lambert','Phong','Standard','Physical','Toon','Normal'] },
+  { key:'repeatX', type:'custom', label:'tiling X', kind:'range', min:1, max:8, step:.5, value:1, tile:true,
+    apply:(m, v, entry) => applyTiling(m, entry.extra),
+    only:['Basic','Lambert','Phong','Standard','Physical','Toon','Normal'] },
+  { key:'repeatY', type:'custom', label:'tiling Y', kind:'range', min:1, max:8, step:.5, value:1, tile:true,
+    apply:(m, v, entry) => applyTiling(m, entry.extra),
+    only:['Basic','Lambert','Phong','Standard','Physical','Toon','Normal'] },
+  { key:'bump', type:'custom', label:'bump strength', kind:'range', min:0, max:10, step:.1, value:2, needs:'bumpMap',
+    apply:(m, v) => { m.bumpScale = v; },
+    only:['Lambert','Phong','Standard','Physical','Toon','Normal'] },
+  // rim light: the toggle rebuilds the panel so the three settings below appear / disappear
+  { key:'rimEnabled', type:'custom', label:'rim light', kind:'bool', value:false, rebuild:true,
+    apply:(m, v, entry) => applyRim(m, entry.extra), only:RIM_MATERIALS },
+  { key:'rimColor', type:'custom', label:'rim color', kind:'color', value:'#66ccff', showIf:rimOn,
+    apply:(m, v, entry) => applyRim(m, entry.extra), only:RIM_MATERIALS },
+  { key:'rimPower', type:'custom', label:'rim falloff', kind:'range', min:.5, max:8, step:.1, value:3, showIf:rimOn,
+    apply:(m, v, entry) => applyRim(m, entry.extra), only:RIM_MATERIALS },
+  { key:'rimIntensity', type:'custom', label:'rim intensity', kind:'range', min:0, max:5, step:.05, value:1.5, showIf:rimOn,
+    apply:(m, v, entry) => applyRim(m, entry.extra), only:RIM_MATERIALS },
+];
+// Self-illumination (glow) controls, for materials that support it
+const emissive = [
+  { key:'emissive', type:'color' },
+  { key:'emissiveIntensity', type:'range', min:0, max:5, step:.01 },
+];
+// Metal/roughness workflow controls (Standard and Physical)
+const pbr = [
+  { key:'roughness', type:'range', min:0, max:1, step:.01 },
+  { key:'metalness', type:'range', min:0, max:1, step:.01 },
+];
+
+// ---- the materials, roughly cheapest -> most expensive, then debug views ----
+const MATERIALS = {
+  Basic: { cls:THREE.MeshBasicMaterial, init:{ color:'#4da3ff' },
+    note:'Unlit. Ignores lights entirely.',
+    params:[{ key:'color', type:'color' }] },
+  Lambert: { cls:THREE.MeshLambertMaterial, init:{ color:'#4da3ff' },
+    note:'Per-vertex diffuse lighting. Cheap, matte.',
+    params:[{ key:'color', type:'color' }, ...emissive] },
+  Phong: { cls:THREE.MeshPhongMaterial, init:{ color:'#4da3ff', shininess:60 },
+    note:'Per-pixel Blinn-Phong with specular highlights.',
+    params:[{ key:'color', type:'color' }, { key:'specular', type:'color' },
+      { key:'shininess', type:'range', min:0, max:300, step:1 }, ...emissive] },
+  Standard: { cls:THREE.MeshStandardMaterial, init:{ color:'#4da3ff', roughness:.4, metalness:.2 },
+    note:'PBR metal/roughness workflow.',
+    params:[{ key:'color', type:'color' }, ...pbr, ...emissive] },
+  Physical: { cls:THREE.MeshPhysicalMaterial, init:{ color:'#4da3ff', roughness:.25, metalness:0 },
+    note:'Standard PBR plus clearcoat, transmission, sheen, iridescence.',
+    params:[{ key:'color', type:'color' }, ...pbr,
+      { key:'clearcoat', type:'range', min:0, max:1, step:.01 },
+      { key:'clearcoatRoughness', type:'range', min:0, max:1, step:.01 },
+      { key:'transmission', type:'range', min:0, max:1, step:.01 },
+      { key:'thickness', type:'range', min:0, max:3, step:.01 },
+      { key:'ior', type:'range', min:1, max:2.333, step:.001 },
+      { key:'sheen', type:'range', min:0, max:1, step:.01 },
+      { key:'sheenColor', type:'color' },
+      { key:'iridescence', type:'range', min:0, max:1, step:.01 },
+      ...emissive] },
+  Toon: { cls:THREE.MeshToonMaterial, init:{ color:'#ff8a4d' },
+    note:'Cel shading using a stepped gradient map.',
+    custom:(m) => { m.gradientMap = gradientMap(3); },
+    params:[{ key:'color', type:'color' },
+      { key:'steps', type:'custom', kind:'range', min:2, max:8, step:1, value:3,
+        apply:(m, v) => { m.gradientMap = gradientMap(Math.round(v)); m.needsUpdate = true; } },
+      ...emissive] },
+  Matcap: { cls:THREE.MeshMatcapMaterial, init:{ color:'#ffffff' },
+    note:'Lighting baked into a matcap image (procedural purple here). Ignores scene lights.',
+    custom:(m) => { m.matcap = matcap; },
+    params:[{ key:'color', type:'color' }] },
+  Normal: { cls:THREE.MeshNormalMaterial, init:{},
+    note:'Visualizes surface normals as RGB.', params:[] },
+  Depth: { cls:THREE.MeshDepthMaterial, init:{},
+    note:'Renders distance from camera as grayscale.', params:[] },
+};
+
+/* ===========================================================================
+ * 6. STATE & MESH
+ *    One mesh in the scene; selecting an object/material swaps its parts.
+ * ======================================================================== */
+const mesh = new THREE.Mesh(GEOMETRIES.Cube(), new THREE.MeshBasicMaterial());
+scene.add(mesh);
+
+// Current UI selections (read by the render loop and the scene panel)
+const state = { geometry:'Cube', material:'Standard', autoRotate:true, rotSpeed:.4,
+  env:true, envIntensity:1, ambient:.3, sun:2.5, grid:true, bg:'#14161a',
+  bloom:false, bloomStrength:.8, bloomRadius:.4, bloomThreshold:.85 };
+
+// material name -> { mat: THREE material, extra: values for custom controls }
+// Materials are kept alive so each remembers its settings when you switch away and back.
+const cache = {};
+
+/** Get (creating on first use) the cached material entry for `name`. */
+function getMaterial(name) {
+  if (!cache[name]) {
+    const def = MATERIALS[name];
+    const mat = new def.cls();
+    for (const [k, v] of Object.entries(def.init)) {
+      if (mat[k]?.isColor) mat[k].set(v); else mat[k] = v;
+    }
+    def.custom?.(mat);
+    if (RIM_MATERIALS.includes(name)) installRim(mat);
+    mat.side = THREE.FrontSide;
+    cache[name] = { mat, extra:{} };
+  }
+  return cache[name];
+}
+
+/** Swap the mesh's geometry, disposing the old one to free GPU memory. */
+function setGeometry(name) {
+  mesh.geometry.dispose();
+  mesh.geometry = GEOMETRIES[name]();
+  state.geometry = name;
+}
+// Plain properties carried between materials when they exist on both
+const CARRY_SCALARS = ['wireframe', 'flatShading', 'side', 'opacity', 'transparent',
+                       'roughness', 'metalness', 'emissiveIntensity'];
+const CARRY_COLORS  = ['color', 'emissive'];
+
+/**
+ * Copy the shared look from material entry `from` to entry `to`, so switching
+ * material type keeps your texture preset, tiling, bump, colors, wireframe, etc.
+ * Order matters: custom values and the texture preset go first (a preset sets
+ * roughness/metalness itself), then the plain properties overwrite those.
+ */
+function carryOver(from, to, toName) {
+  to.extra = { ...to.extra, ...from.extra };           // texture, tiling, bump (kept even if unsupported here)
+  const b = to.mat, a = from.mat;
+
+  const texParam = common.find(p => p.key === 'texture');
+  if (to.extra.texture && texParam.only.includes(toName)) applyTexturePreset(b, to.extra.texture, to);
+  if ('bumpScale' in b && to.extra.bump != null) b.bumpScale = to.extra.bump;
+  applyRim(b, to.extra);                                // rim light settings travel too (no-op if unsupported)
+
+  for (const k of CARRY_SCALARS) if (k in a && k in b) b[k] = a[k];
+  for (const k of CARRY_COLORS)  if (a[k]?.isColor && b[k]?.isColor) b[k].copy(a[k]);
+  b.needsUpdate = true;
+}
+
+/**
+ * Swap the mesh's material and rebuild the panel. By default the shared look (texture, colors,
+ * ...) is carried over from the previous material; presets pass carry = false to start clean.
+ */
+function setMaterial(name, carry = true) {
+  const prev = carry && state.material !== name ? cache[state.material] : null;
+  state.material = name;
+  const entry = getMaterial(name);
+  if (prev) carryOver(prev, entry, name);
+  mesh.material = entry.mat;
+  buildMaterialUI();
+}
+
+/* ===========================================================================
+ * 7. UI HELPERS
+ *    Tiny DOM builders. Each mk* returns an element; row() lays it out with a label.
+ * ======================================================================== */
+
+/** Append a "label + control" row to `parent`; returns the control container. */
+function row(parent, label, ctl) {
+  const r = document.createElement('div'); r.className = 'row';
+  const l = document.createElement('label'); l.textContent = label;
+  const c = document.createElement('div'); c.className = 'ctl'; c.append(ctl);
+  r.append(l, c); parent.append(r); return c;
+}
+/** Dropdown over an array of strings; onChange(value). */
+function mkSelect(options, value, onChange) {
+  const s = document.createElement('select');
+  for (const o of options) { const e = document.createElement('option'); e.value = e.textContent = o; s.append(e); }
+  s.value = value; s.onchange = () => onChange(s.value); return s;
+}
+/** Slider plus live numeric readout; onChange(number) fires while dragging. */
+function mkRange(min, max, step, value, onChange) {
+  const wrap = document.createDocumentFragment();
+  const i = document.createElement('input'); i.type = 'range';
+  Object.assign(i, { min, max, step, value });
+  const v = document.createElement('span'); v.className = 'val';
+  const fmt = x => (+x).toFixed(step >= 1 ? 0 : 2);
+  v.textContent = fmt(value);
+  i.oninput = () => { v.textContent = fmt(i.value); onChange(+i.value); };
+  wrap.append(i, v); return wrap;
+}
+/** Color picker; value and onChange use '#rrggbb' strings. */
+function mkColor(value, onChange) {
+  const i = document.createElement('input'); i.type = 'color'; i.value = value;
+  i.oninput = () => onChange(i.value); return i;
+}
+/** Checkbox; onChange(boolean). */
+function mkCheck(value, onChange) {
+  const i = document.createElement('input'); i.type = 'checkbox'; i.checked = value;
+  i.onchange = () => onChange(i.checked); return i;
+}
+
+/* ===========================================================================
+ * 8. SCENE PANEL
+ *    Object / material pickers, rotation, lighting, environment, background, grid, bloom.
+ *    Every value lives in `state`; buildScenePanel() draws the controls from it, so it can
+ *    be called again after a preset has changed `state`.
+ * ======================================================================== */
+const sceneCtl = document.getElementById('scene-ctl');
+
+/** Apply the environment on/off + intensity state to the scene. */
+function applyEnv() {
+  scene.environment = state.env ? envMap : null;
+  scene.environmentIntensity = state.envIntensity;
+}
+/** Push the bloom sliders into the pass (no-op until the composer exists). */
+function applyBloom() {
+  if (!bloomPass) return;
+  bloomPass.strength = state.bloomStrength;
+  bloomPass.radius = state.bloomRadius;
+  bloomPass.threshold = state.bloomThreshold;
+}
+/** Push every scene-level value in `state` into the three.js objects. */
+function applySceneState() {
+  ambient.intensity = state.ambient;
+  sun.intensity = state.sun;
+  scene.background.set(state.bg);
+  grid.visible = state.grid;
+  applyEnv();
+  if (state.bloom) ensureComposer();
+  applyBloom();
+}
+
+/* ---- loading your own models ----
+ * The file is read straight from the file picker (or a drop) into memory and parsed there: nothing
+ * is uploaded, and nothing is copied into the project folder. All meshes in the file are merged
+ * into one geometry (position, normal, uv only), centred and scaled to fit, and added to the
+ * Object dropdown as "Model: <file name>". The model's own materials and textures are ignored;
+ * the material panel supplies the look. */
+const customModels = {};            // name -> stored BufferGeometry (the factory clones it on every select)
+let modelNote = '';                 // status line shown under the Model button
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+
+/** Merge every mesh under `root` into one centred, normalised geometry. Returns { geometry, tris }. */
+function flattenModel(root) {
+  root.updateMatrixWorld(true);
+  const pieces = [];
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry?.attributes.position) return;
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);                       // bake the node's position / rotation / scale
+    if (!g.attributes.normal) g.computeVertexNormals();
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    g.morphAttributes = {}; g.clearGroups();
+    pieces.push(g);
+  });
+  if (!pieces.length) throw new Error('no meshes were found in that file');
+
+  // models without UVs get a simple box projection so texture presets still work
+  const box = new THREE.Box3();
+  for (const g of pieces) { g.computeBoundingBox(); box.union(g.boundingBox); }
+  const size = box.getSize(new THREE.Vector3()), span = Math.max(size.x, size.y, size.z) || 1;
+  for (const g of pieces) {
+    if (g.attributes.uv) continue;
+    const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) {
+      const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+      const px = (p.getX(i) - box.min.x) / span, py = (p.getY(i) - box.min.y) / span, pz = (p.getZ(i) - box.min.z) / span;
+      if (ax >= ay && ax >= az) { uv[i*2] = pz; uv[i*2+1] = py; }
+      else if (ay >= az)        { uv[i*2] = px; uv[i*2+1] = pz; }
+      else                      { uv[i*2] = px; uv[i*2+1] = py; }
+    }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  }
+  const geometry = pieces.length > 1 ? mergeGeometries(pieces) : pieces[0];
+  if (!geometry) throw new Error('the meshes in that file could not be combined');
+  if (pieces.length > 1) pieces.forEach(g => g.dispose());
+  geometry.computeBoundingBox();
+  const c = geometry.boundingBox.getCenter(new THREE.Vector3());
+  geometry.translate(-c.x, -c.y, -c.z);
+  geometry.scale(2.2 / span, 2.2 / span, 2.2 / span);     // fit roughly the same size as the built-in objects
+  return { geometry, tris: geometry.attributes.position.count / 3 };
+}
+
+/** Parse a File (.glb .gltf .obj .fbx .stl) in memory and return its scene graph. */
+async function readModel(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  const mgr = new THREE.LoadingManager();
+  // never fetch anything the file points at (textures, .bin, .mtl); data inside the file itself is fine
+  mgr.setURLModifier(url => /^(data|blob):/.test(url) ? url : BLANK_IMG);
+  if (ext === 'glb' || ext === 'gltf') {
+    const data = ext === 'glb' ? await file.arrayBuffer() : await file.text();
+    try { return (await new Promise((res, rej) => new GLTFLoader(mgr).parse(data, '', res, rej))).scene; }
+    catch (e) { throw new Error((e.message || e) + ' (glTF files must be self-contained: use .glb, or a .gltf with embedded data)'); }
+  }
+  if (ext === 'obj') return new OBJLoader(mgr).parse(await file.text());
+  if (ext === 'fbx') return new FBXLoader(mgr).parse(await file.arrayBuffer(), '');
+  if (ext === 'stl') return new THREE.Mesh(new STLLoader().parse(await file.arrayBuffer()));
+  throw new Error(`.${ext} files are not supported (use .glb, .gltf, .obj, .fbx or .stl)`);
+}
+
+/** Load a model file and show it as the current object. */
+async function loadModelFile(file) {
+  modelNote = `Loading ${file.name}...`; buildScenePanel();
+  try {
+    const { geometry, tris } = flattenModel(await readModel(file));
+    const name = 'Model: ' + file.name.replace(/\.[^.]+$/, '').slice(0, 24);
+    customModels[name]?.dispose();
+    customModels[name] = geometry;
+    GEOMETRIES[name] = () => customModels[name].clone();
+    setGeometry(name);
+    modelNote = `Loaded ${file.name}: ${tris.toLocaleString()} triangles. It was read in your browser only; nothing was copied or uploaded.`
+      + (tris > 300000 ? ' This is a heavy model, so the view may be slow.' : '');
+  } catch (e) {
+    modelNote = `Could not load ${file.name}: ${e.message || e}`;
+  }
+  buildScenePanel();
+}
+// dropping a file onto the 3D view loads it too
+renderer.domElement.addEventListener('dragover', e => e.preventDefault());
+renderer.domElement.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadModelFile(f); });
+
+/** (Re)build the scene controls from `state`. */
+function buildScenePanel() {
+  sceneCtl.innerHTML = '';
+  row(sceneCtl, 'Object', mkSelect(Object.keys(GEOMETRIES), state.geometry, setGeometry));
+  // load a model from disk (read in memory only; see loadModelFile)
+  const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.hidden = true;
+  fileIn.accept = '.glb,.gltf,.obj,.fbx,.stl';
+  fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) loadModelFile(f); };
+  const loadBtn = document.createElement('button'); loadBtn.textContent = 'Load model...';
+  loadBtn.title = 'Open a .glb, .gltf, .obj, .fbx or .stl file from your computer (or drop one on the 3D view)';
+  loadBtn.onclick = () => fileIn.click();
+  const loadWrap = document.createDocumentFragment(); loadWrap.append(loadBtn, fileIn);
+  row(sceneCtl, 'Model', loadWrap);
+  if (modelNote) { const n = document.createElement('div'); n.className = 'note'; n.textContent = modelNote; sceneCtl.append(n); }
+  row(sceneCtl, 'Material', mkSelect(Object.keys(MATERIALS), state.material, name => setMaterial(name)));
+  const camBtn = document.createElement('button'); camBtn.textContent = 'Reset camera';
+  camBtn.title = 'Return to the starting view (also: press R)'; camBtn.onclick = resetCamera;
+  row(sceneCtl, 'Camera', camBtn);
+  row(sceneCtl, 'Auto-rotate', mkCheck(state.autoRotate, v => state.autoRotate = v));
+  row(sceneCtl, 'Rotate speed', mkRange(0, 2, .01, state.rotSpeed, v => state.rotSpeed = v));
+  row(sceneCtl, 'Environment', mkCheck(state.env, v => { state.env = v; applyEnv(); }));
+  row(sceneCtl, 'Env intensity', mkRange(0, 3, .01, state.envIntensity, v => { state.envIntensity = v; applyEnv(); }));
+  row(sceneCtl, 'Ambient light', mkRange(0, 3, .01, state.ambient, v => { state.ambient = v; ambient.intensity = v; }));
+  row(sceneCtl, 'Directional', mkRange(0, 10, .01, state.sun, v => { state.sun = v; sun.intensity = v; }));
+  row(sceneCtl, 'Background', mkColor(state.bg, v => { state.bg = v; scene.background.set(v); }));
+  row(sceneCtl, 'Grid', mkCheck(state.grid, v => { state.grid = v; grid.visible = v; }));
+
+  // Bloom: the checkbox shows / hides its three sliders
+  const bloomOpts = document.createElement('div');
+  bloomOpts.hidden = !state.bloom;
+  row(sceneCtl, 'Bloom', mkCheck(state.bloom, v => {
+    state.bloom = v;
+    if (v) ensureComposer();
+    applyBloom();
+    bloomOpts.hidden = !v;
+  }));
+  sceneCtl.append(bloomOpts);
+  row(bloomOpts, 'Bloom strength', mkRange(0, 3, .01, state.bloomStrength, v => { state.bloomStrength = v; applyBloom(); }));
+  row(bloomOpts, 'Bloom radius', mkRange(0, 1, .01, state.bloomRadius, v => { state.bloomRadius = v; applyBloom(); }));
+  row(bloomOpts, 'Bloom threshold', mkRange(0, 1.5, .01, state.bloomThreshold, v => { state.bloomThreshold = v; applyBloom(); }));
+  const bloomNote = document.createElement('div');
+  bloomNote.className = 'note';
+  bloomNote.textContent = 'Only bright areas glow: raise emissive, add a rim light, or lower the threshold.';
+  bloomOpts.append(bloomNote);
+}
+applySceneState();
+buildScenePanel();
+
+/* ===========================================================================
+ * 9. MATERIAL PANEL
+ *    Rebuilt whenever the material (or texture preset) changes, from the
+ *    selected material's `params` list plus the shared `common` list.
+ * ======================================================================== */
+const matCtl = document.getElementById('mat-ctl');
+
+/**
+ * Rebuild the material panel. Per param type:
+ *   custom -> value lives in entry.extra and is applied through p.apply()
+ *   color / range / bool / select -> bound directly to a material property
+ * Params whose property doesn't exist on this material are skipped.
+ */
+function buildMaterialUI() {
+  matCtl.innerHTML = '';
+  const def = MATERIALS[state.material];
+  const entry = getMaterial(state.material);
+  const m = entry.mat;
+  const note = document.createElement('div'); note.className = 'note'; note.textContent = def.note;
+  matCtl.append(note);
+
+  normTile(entry.extra);
+  const tileUI = {};                                   // the X/Y sliders, so a linked partner can follow
+  const syncTile = (key, v) => {                       // move the other slider to `v` without rebuilding the panel
+    const o = tileUI[key]; if (!o) return;
+    o.i.value = v; o.v.textContent = (+v).toFixed(2);
+  };
+  const list = [...def.params, ...common.filter(p => !p.only || p.only.includes(state.material))];
+  for (const p of list) {
+    if (p.type === 'custom') {
+      if (p.needs && !(p.needs in m)) continue;
+      if (p.showIf && !p.showIf(entry)) continue;
+      const cur = entry.extra[p.key] ?? (p.value ?? false);
+      const set = v => {
+        entry.extra[p.key] = v;
+        if (p.tile && p.kind === 'range' && entry.extra.tileLink) {       // linked: the partner follows
+          const other = p.key === 'repeatX' ? 'repeatY' : 'repeatX';
+          entry.extra[other] = v; syncTile(other, v);
+        }
+        if (p.key === 'tileLink' && v) syncTile('repeatY', entry.extra.repeatX);
+        p.apply(m, v, entry); if (p.rebuild) buildMaterialUI();
+      };
+      const ctl = p.kind === 'bool' ? mkCheck(cur, set)
+        : p.kind === 'color' ? mkColor(cur, set)
+        : p.kind === 'select' ? mkSelect(p.options, cur, set)
+        : mkRange(p.min, p.max, p.step, cur, set);
+      if (p.tile && p.kind === 'range') tileUI[p.key] = { i: ctl.querySelector('input'), v: ctl.querySelector('.val') };
+      row(matCtl, p.label || p.key, ctl);
+      continue;
+    }
+    if (!(p.key in m) && p.key !== 'opacity') continue;
+    if (p.type === 'color') {
+      row(matCtl, p.key, mkColor('#' + m[p.key].getHexString(), v => m[p.key].set(v)));
+    } else if (p.type === 'range') {
+      row(matCtl, p.key, mkRange(p.min, p.max, p.step, m[p.key], v => {
+        m[p.key] = v;
+        if (p.transparentOn) { m.transparent = v < 1; m.needsUpdate = true; }
+        // transmission/thickness toggles shader paths
+        if (p.key === 'transmission') m.needsUpdate = true;
+      }));
+    } else if (p.type === 'bool') {
+      row(matCtl, p.key, mkCheck(m[p.key], v => { m[p.key] = v; m.needsUpdate = true; }));
+    } else if (p.type === 'select') {
+      const names = Object.keys(p.options);
+      const cur = names.find(n => p.options[n] === m[p.key]);
+      row(matCtl, p.key, mkSelect(names, cur, v => { m[p.key] = p.options[v]; m.needsUpdate = true; }));
+    }
+  }
+}
+// "Reset material": throw away the cached material so it is recreated with defaults
+document.getElementById('reset').onclick = () => {
+  const old = cache[state.material];
+  old?.mat.dispose();
+  delete cache[state.material];
+  setMaterial(state.material);
+};
+
+/* ===========================================================================
+ * 10. PRESETS
+ *
+ *  A preset is a snapshot of the look:
+ *    { object, material, props, extra, scene? }
+ *      props  material properties by key (colors as '#rrggbb', side as its name)
+ *      extra  the custom values: texture, tiling, bump, rim light, toon steps
+ *      scene  lights, environment, background, grid, bloom, rotation (user presets only)
+ *
+ *  - BUILTIN_PRESETS: one tuned preset per texture, chosen to look good out of the box.
+ *  - User presets are saved by name in the browser (localStorage) and can be exported
+ *    to / imported from a .json file.
+ * ======================================================================== */
+const PRESET_KEY = 'materialTester.presets.v1';
+const SCENE_KEYS = ['autoRotate', 'rotSpeed', 'env', 'envIntensity', 'ambient', 'sun', 'bg', 'grid',
+                    'bloom', 'bloomStrength', 'bloomRadius', 'bloomThreshold'];
+
+// ---- built-in presets: each texture paired with the material and settings that suit it ----
+const BUILTIN_PRESETS = {
+  'Rock': { object:'Icosahedron', material:'Standard',
+    props:{ color:'#ffffff', roughness:.95, metalness:0 },
+    extra:{ texture:'Rock', repeatX:2, repeatY:2, tileLink:true, bump:5 } },
+  'Wood (varnished)': { object:'Cube', material:'Physical',
+    props:{ color:'#ffffff', roughness:.55, metalness:0, clearcoat:.35, clearcoatRoughness:.3 },
+    extra:{ texture:'Wood', repeatX:2, repeatY:1, tileLink:false, bump:1.5 } },
+  'Brick wall': { object:'Cube', material:'Standard',
+    props:{ color:'#ffffff', roughness:.9, metalness:0 },
+    extra:{ texture:'Brick', repeatX:2, repeatY:1, tileLink:false, bump:3 } },
+  'Marble (polished)': { object:'Sphere', material:'Physical',
+    props:{ color:'#ffffff', roughness:.12, metalness:0, clearcoat:.8, clearcoatRoughness:.05 },
+    extra:{ texture:'Marble', repeatX:1, repeatY:1, tileLink:true, bump:.5 } },
+  'Concrete': { object:'Cube', material:'Standard',
+    props:{ color:'#ffffff', roughness:.95, metalness:0 },
+    extra:{ texture:'Concrete', repeatX:2, repeatY:2, tileLink:true, bump:3 } },
+  'Brushed steel': { object:'Torus', material:'Standard',
+    props:{ color:'#e4e8f0', roughness:.32, metalness:1 },
+    extra:{ texture:'Brushed Metal', repeatX:3, repeatY:1, tileLink:false, bump:1 } },
+  'Grass (use on plane)': { object:'Plane', material:'Standard',
+    props:{ color:'#ffffff', roughness:.9, metalness:0, side:'Double' },
+    extra:{ texture:'Grass', repeatX:4, repeatY:2, tileLink:false, bump:2.5 } },
+  'Fabric (woven cloth)': { object:'Sphere', material:'Physical',
+    props:{ color:'#ffffff', roughness:.95, metalness:0, sheen:1, sheenColor:'#a9c4ff' },
+    extra:{ texture:'Fabric', repeatX:4, repeatY:3, tileLink:false, bump:3 } },
+  'Ceramic tiles': { object:'Cube', material:'Physical',
+    props:{ color:'#ffffff', roughness:.12, metalness:0, clearcoat:.5, clearcoatRoughness:.05 },
+    extra:{ texture:'Tiles', repeatX:1, repeatY:1, tileLink:true, bump:2 } },
+  // Skin: a sheen + soft warm rim light fake the subsurface glow that real skin has
+  'Skin (light)': { object:'Sphere', material:'Physical',
+    props:{ color:'#ffffff', roughness:.55, metalness:0, clearcoat:.12, clearcoatRoughness:.5, sheen:.7, sheenColor:'#ffb9a3' },
+    extra:{ texture:'Skin (Light)', repeatX:1, repeatY:1, tileLink:true, bump:1.2, rimEnabled:true, rimColor:'#ff9d80', rimPower:2.5, rimIntensity:.5 } },
+  'Skin (dark)': { object:'Sphere', material:'Physical',
+    props:{ color:'#ffffff', roughness:.5, metalness:0, clearcoat:.15, clearcoatRoughness:.45, sheen:.5, sheenColor:'#c07a55' },
+    extra:{ texture:'Skin (Dark)', repeatX:1, repeatY:1, tileLink:true, bump:1.2, rimEnabled:true, rimColor:'#d98a5a', rimPower:2.5, rimIntensity:.5 } },
+  'Tuner car (livery)': { object:'Tuner car', material:'Physical',
+    props:{ color:'#ffffff', roughness:.3, metalness:.45, clearcoat:1, clearcoatRoughness:.04 },
+    extra:{ texture:'Car Livery', repeatX:1, repeatY:1, tileLink:true, bump:1 } },
+  'Checker (UV test)': { object:'Cube', material:'Standard',
+    props:{ color:'#ffffff', roughness:.5, metalness:0 },
+    extra:{ texture:'Checker', repeatX:1, repeatY:1, tileLink:true, bump:.5 } },
+};
+
+// ---- capturing and applying material properties ----
+
+/** The plain (non-custom) controls that exist for a material: these are what a preset stores. */
+function paramList(name) {
+  return [...MATERIALS[name].params, ...common].filter(p => p.type !== 'custom' && (!p.only || p.only.includes(name)));
+}
+/** Read the current values of those controls from material `m`. */
+function captureProps(name, m) {
+  const props = {};
+  for (const p of paramList(name)) {
+    if (!(p.key in m)) continue;
+    const v = m[p.key];
+    props[p.key] = v?.isColor ? '#' + v.getHexString()
+                 : p.type === 'select' ? Object.keys(p.options).find(n => p.options[n] === v)
+                 : v;
+  }
+  return props;
+}
+/** Write stored values back onto material `m` (unknown keys are ignored). */
+function applyProps(name, m, props) {
+  for (const p of paramList(name)) {
+    if (!(p.key in props) || !(p.key in m)) continue;
+    const v = props[p.key];
+    if (p.type === 'color') m[p.key].set(v);
+    else if (p.type === 'select') { if (p.options[v] !== undefined) m[p.key] = p.options[v]; }
+    else m[p.key] = v;
+    if (p.key === 'opacity') m.transparent = v < 1;
+  }
+}
+
+/** Snapshot everything: object, current material (props + custom values) and the scene settings. */
+function capturePreset() {
+  const name = state.material, entry = getMaterial(name);
+  return {
+    object: state.geometry,
+    material: name,
+    props: captureProps(name, entry.mat),
+    extra: JSON.parse(JSON.stringify(entry.extra)),
+    scene: Object.fromEntries(SCENE_KEYS.map(k => [k, state[k]])),
+  };
+}
+
+/**
+ * Apply a preset. The material is recreated from its defaults first so nothing from the
+ * previous look leaks in, then the texture, properties and rim light are applied on top.
+ */
+function applyPreset(p) {
+  if (!MATERIALS[p.material]) throw new Error(`unknown material "${p.material}"`);
+  if (GEOMETRIES[p.object]) setGeometry(p.object);
+  if (p.scene) {
+    for (const k of SCENE_KEYS) if (k in p.scene) state[k] = p.scene[k];
+    applySceneState();
+  }
+  cache[p.material]?.mat.dispose();
+  delete cache[p.material];
+  setMaterial(p.material, false);                       // false: don't carry the old look over
+
+  const entry = cache[p.material], m = entry.mat;
+  entry.extra = normTile({ ...(p.extra || {}) });       // also converts old presets that stored one `repeat`
+  if (entry.extra.texture && !TEX_PRESETS[entry.extra.texture]) entry.extra.texture = 'None';
+  if (entry.extra.texture && entry.extra.texture !== 'None') applyTexturePreset(m, entry.extra.texture, entry);
+  applyProps(p.material, m, p.props || {});             // after the texture, so stored values win
+  if ('bumpScale' in m && entry.extra.bump != null) m.bumpScale = entry.extra.bump;
+  applyRim(m, entry.extra);
+  m.needsUpdate = true;
+  buildScenePanel();
+  buildMaterialUI();
+}
+
+// ---- storage ----
+function loadUserPresets() {
+  try { return JSON.parse(localStorage.getItem(PRESET_KEY)) || {}; } catch { return {}; }
+}
+/** Returns false if the browser refused to store them (they then last only for this session). */
+function storeUserPresets() {
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(userPresets)); return true; } catch { return false; }
+}
+let userPresets = loadUserPresets();
+
+/** Keep only well-formed presets (used for imported files). */
+function cleanPresets(obj) {
+  const out = {};
+  for (const [name, p] of Object.entries(obj || {})) {
+    if (p && typeof p === 'object' && MATERIALS[p.material] && typeof name === 'string' && name.trim())
+      out[name.trim()] = p;
+  }
+  return out;
+}
+
+// ---- the presets panel ----
+const presetCtl = document.getElementById('preset-ctl');
+let presetStatus = '';
+
+/** (Re)build the presets panel. `selected` is the dropdown value to keep, e.g. 'u:My look'. */
+function buildPresetPanel(selected = '') {
+  presetCtl.innerHTML = '';
+  const group = (label, prefix, names) => {
+    const g = document.createElement('optgroup'); g.label = label;
+    for (const n of names) { const o = document.createElement('option'); o.value = prefix + n; o.textContent = n; g.append(o); }
+    return names.length ? g : null;
+  };
+
+  // dropdown of built-in + saved presets
+  const sel = document.createElement('select');
+  sel.innerHTML = '<option value="">Choose a preset…</option>';
+  const gb = group('Built-in (one per texture)', 'b:', Object.keys(BUILTIN_PRESETS));
+  const gu = group('My presets', 'u:', Object.keys(userPresets));
+  if (gb) sel.append(gb);
+  if (gu) sel.append(gu);
+  sel.value = selected;
+  const isUser = selected.startsWith('u:');
+  sel.onchange = () => {
+    if (!sel.value) return;
+    const isU = sel.value.startsWith('u:'), name = sel.value.slice(2);
+    try {
+      applyPreset(isU ? userPresets[name] : BUILTIN_PRESETS[name]);
+      presetStatus = `Applied "${name}".`;
+    } catch (e) { presetStatus = `Couldn't apply "${name}": ${e.message}`; }
+    buildPresetPanel(sel.value);
+    nameInput.value = isU ? name : '';
+  };
+  row(presetCtl, 'Preset', sel);
+
+  // save under a name
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text'; nameInput.placeholder = 'name for a new preset'; nameInput.id = 'preset-name';
+  if (isUser) nameInput.value = selected.slice(2);
+  const saveBtn = document.createElement('button'); saveBtn.textContent = 'Save';
+  saveBtn.title = 'Save the current object, material and scene settings under this name (an existing name is overwritten)';
+  saveBtn.onclick = () => {
+    const name = nameInput.value.trim();
+    if (!name) { presetStatus = 'Type a name first.'; buildPresetPanel(selected); return; }
+    const existed = name in userPresets;
+    userPresets[name] = capturePreset();
+    presetStatus = (existed ? `Updated "${name}".` : `Saved "${name}".`)
+      + (storeUserPresets() ? '' : ' (Browser storage is unavailable, so it lasts only until you reload.)');
+    buildPresetPanel('u:' + name);
+  };
+  const nameWrap = document.createDocumentFragment(); nameWrap.append(nameInput, saveBtn);
+  row(presetCtl, 'Save as', nameWrap);
+
+  // delete (two clicks), export and import
+  const bar = document.createElement('div'); bar.className = 'preset-bar';
+  const delBtn = document.createElement('button'); delBtn.textContent = 'Delete'; delBtn.disabled = !isUser;
+  delBtn.title = isUser ? 'Delete the selected preset' : 'Select one of My presets to delete it';
+  let armed = false;
+  delBtn.onclick = () => {
+    if (!armed) {
+      armed = true; delBtn.textContent = 'Click again to delete';
+      setTimeout(() => { armed = false; if (delBtn.isConnected) delBtn.textContent = 'Delete'; }, 3000);
+      return;
+    }
+    const name = selected.slice(2);
+    delete userPresets[name]; storeUserPresets();
+    presetStatus = `Deleted "${name}".`; buildPresetPanel('');
+  };
+  const expBtn = document.createElement('button'); expBtn.textContent = 'Export…';
+  expBtn.title = 'Download all your saved presets as a .json file';
+  expBtn.onclick = () => {
+    if (!Object.keys(userPresets).length) { presetStatus = 'No saved presets to export yet.'; buildPresetPanel(selected); return; }
+    downloadBlob(new Blob([JSON.stringify({ app:'material-tester', version:1, presets:userPresets }, null, 2)],
+                          { type:'application/json' }), 'material-tester-presets.json');
+    presetStatus = 'Exported material-tester-presets.json.'; buildPresetPanel(selected);
+  };
+  const file = document.createElement('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true;
+  file.onchange = async () => {
+    try {
+      const data = JSON.parse(await file.files[0].text());
+      const incoming = cleanPresets(data.presets ?? data);
+      const n = Object.keys(incoming).length;
+      if (!n) throw new Error('no presets found in that file');
+      Object.assign(userPresets, incoming); storeUserPresets();
+      presetStatus = `Imported ${n} preset${n === 1 ? '' : 's'}.`;
+    } catch (e) { presetStatus = `Import failed: ${e.message}.`; }
+    buildPresetPanel(selected);
+  };
+  const impBtn = document.createElement('button'); impBtn.textContent = 'Import…';
+  impBtn.title = 'Load presets from a .json file made with Export'; impBtn.onclick = () => file.click();
+  bar.append(delBtn, expBtn, impBtn, file);
+  presetCtl.append(bar);
+
+  const note = document.createElement('div'); note.className = 'note'; note.id = 'preset-status';
+  note.textContent = presetStatus || 'Built-in presets set up the object, material and texture. Saved presets also keep your lighting and bloom.';
+  presetCtl.append(note);
+  presetStatus = '';
+}
+buildPresetPanel();
+
+/* ===========================================================================
+ * 11. SHADER EXPORT
+ *
+ *  Two kinds of output:
+ *   - Standalone GLSL (buildStandalone): hand-written, readable vertex + fragment
+ *     shaders that reproduce the selected material with its CURRENT values, for use
+ *     in your own OpenGL / WebGL2 code. Uniform values and render state are listed
+ *     on the "Uniforms & notes" tab.
+ *   - Three.js raw (getThreeSource): the exact source three.js compiled for the
+ *     material (huge, uses three's built-in uniforms and #includes already expanded).
+ * ======================================================================== */
+
+// ---- formatting helpers ----
+const f4 = x => (+x).toFixed(4);                                   // always has a decimal point (valid GLSL float)
+const vec3s = (r, g, b) => `vec3(${f4(r)}, ${f4(g)}, ${f4(b)})`;
+const colorVec = c => vec3s(c.r, c.g, c.b);                        // THREE colors are linear internally
+
+// ---- reusable GLSL snippets (included only when a material needs them) ----
+const GLSL_SNIPPETS = {
+  consts: `const float PI = 3.14159265359;`,
+
+  // Cheap stand-in for the environment map: sky/ground gradient (see notes tab)
+  hemi: `// Approximation of the room environment map: a sky/ground gradient.
+const vec3 SKY    = vec3(0.60, 0.62, 0.65);
+const vec3 GROUND = vec3(0.18, 0.17, 0.16);
+vec3 hemi(vec3 dir) { return mix(GROUND, SKY, dir.y * 0.5 + 0.5); }`,
+
+  // Bump mapping from a height texture using screen-space derivatives (no tangents needed)
+  bump: `// Perturb the normal using the slope of a height texture.
+vec3 perturbNormal(vec3 N, vec3 pos, float h, float scale) {
+  vec3 dpdx = dFdx(pos), dpdy = dFdy(pos);
+  float dhx = dFdx(h),   dhy = dFdy(h);
+  vec3 r1 = cross(dpdy, N), r2 = cross(N, dpdx);
+  float det = dot(dpdx, r1);
+  vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+  return normalize(abs(det) * N - scale * grad);
+}`,
+
+  // GGX specular terms used by Standard / Physical
+  ggx: `// GGX / Trowbridge-Reitz normal distribution
+float D_GGX(float NoH, float a2) {
+  float d = NoH * NoH * (a2 - 1.0) + 1.0;
+  return a2 / (PI * d * d);
+}
+// Height-correlated Smith visibility (already includes the 1/(4 NoL NoV) term)
+float V_SmithGGXCorrelated(float NoV, float NoL, float a2) {
+  float gv = NoL * sqrt(NoV * NoV * (1.0 - a2) + a2);
+  float gl = NoV * sqrt(NoL * NoL * (1.0 - a2) + a2);
+  return 0.5 / max(gv + gl, 1e-5);
+}
+// Karis' analytic approximation of the split-sum environment BRDF
+vec3 EnvBRDFApprox(vec3 F0, float rough, float NoV) {
+  const vec4 c0 = vec4(-1.0, -0.0275, -0.572, 0.022);
+  const vec4 c1 = vec4( 1.0,  0.0425,  1.040, -0.04);
+  vec4 r = rough * c0 + c1;
+  float a004 = min(r.x * r.x, exp2(-9.28 * NoV)) * r.x + r.y;
+  vec2 AB = vec2(-1.04, 1.04) * a004 + r.zw;
+  return F0 * AB.x + AB.y;
+}`,
+};
+
+/**
+ * Generate standalone GLSL for the given material entry.
+ * Returns { vert, frag, setup } as strings. `dialect` is 'glsl330' or 'es300'
+ * (they differ only in the header).
+ */
+function buildStandalone(name, entry, dialect) {
+  const m = entry.mat, ex = entry.extra;
+  const header = dialect === 'es300' ? '#version 300 es\nprecision highp float;\n' : '#version 330 core\n';
+
+  // What this material uses
+  const lit     = ['Lambert', 'Phong', 'Standard', 'Physical', 'Toon'].includes(name);
+  const isPBR   = name === 'Standard' || name === 'Physical';
+  const viewN   = name === 'Normal' || name === 'Matcap';           // uses the view-space normal
+  const hasMap  = lit && !!m.map || (name === 'Basic' && !!m.map);
+  const hasBump = (lit || name === 'Normal') && !!m.bumpMap;
+  const double  = m.side === THREE.DoubleSide;
+  const rim     = lit && !!ex.rimEnabled;                           // rim light switched on
+
+  // Uniform bookkeeping: `decls` become declarations, `setup` the value listing
+  const decls = [], setup = [], notes = [];
+  const U = (type, nm, value, why = '') => {
+    decls.push(`uniform ${type} ${nm};`);
+    setup.push(`${nm.padEnd(16)} ${type.padEnd(10)} = ${value}${why ? '    // ' + why : ''}`);
+  };
+
+  // ---------- uniforms ----------
+  if (name !== 'Normal' && name !== 'Depth') U('vec3', 'uColor', colorVec(m.color), 'material color (linear)');
+  U('float', 'uOpacity', f4(m.opacity));
+  if (hasMap || hasBump) U('vec2', 'uTiling', `vec2(${f4(tileOf(ex)[0])}, ${f4(tileOf(ex)[1])})`, 'texture repeat (x, y)');
+  if (hasMap)  U('sampler2D', 'uMap', 'texture unit 0', 'color texture (see Download buttons)');
+  if (hasBump) { U('sampler2D', 'uBumpMap', 'texture unit 1', 'height texture');
+                 U('float', 'uBumpScale', f4(m.bumpScale), 'bump strength'); }
+  if (name === 'Matcap') U('sampler2D', 'uMatcap', 'texture unit 0', 'matcap image');
+  if (lit) {
+    U('vec3', 'uLightDir', vec3s(...sun.position.clone().normalize().toArray()), 'direction TOWARD the light, world space');
+    U('vec3', 'uLightColor', vec3s(sun.intensity, sun.intensity, sun.intensity), 'light color x intensity');
+    U('vec3', 'uAmbientColor', vec3s(ambient.intensity, ambient.intensity, ambient.intensity), 'ambient light x intensity');
+    U('vec3', 'uEmissive', vec3s(m.emissive.r * m.emissiveIntensity, m.emissive.g * m.emissiveIntensity,
+                                 m.emissive.b * m.emissiveIntensity), 'emissive color x intensity');
+  }
+  if (name === 'Phong') {
+    U('vec3', 'uSpecular', colorVec(m.specular), 'specular tint');
+    U('float', 'uShininess', f4(m.shininess));
+  }
+  if (name === 'Toon') U('float', 'uSteps', f4(ex.steps ?? 3), 'number of shading bands');
+  if (isPBR) {
+    U('float', 'uRoughness', f4(m.roughness));
+    U('float', 'uMetalness', f4(m.metalness));
+    U('float', 'uEnvIntensity', f4(state.env ? state.envIntensity : 0), 'environment strength (0 = off)');
+  }
+  const clearcoat = name === 'Physical' && m.clearcoat > 0;
+  if (clearcoat) {
+    U('float', 'uClearcoat', f4(m.clearcoat));
+    U('float', 'uClearcoatRoughness', f4(m.clearcoatRoughness));
+  }
+  if (rim) {
+    U('vec3', 'uRimColor', colorVec(new THREE.Color(ex.rimColor ?? '#66ccff')), 'rim light color (linear)');
+    U('float', 'uRimPower', f4(ex.rimPower ?? 3), 'rim falloff: higher = thinner rim');
+    U('float', 'uRimIntensity', f4(ex.rimIntensity ?? 1.5));
+  }
+  const needsCam = name === 'Phong' || isPBR || rim;
+  if (needsCam) U('vec3', 'uCameraPos', vec3s(...camera.position.toArray()), 'world-space eye position (changes as you orbit)');
+
+  // ---------- fragment main ----------
+  const body = [];
+  if (hasMap || hasBump) body.push('vec2 uv = vUV * uTiling;');
+
+  // surface normal
+  if (viewN) {
+    body.push('vec3 N = normalize(vViewNormal);');
+    if (m.flatShading) body.push('N = normalize(cross(dFdx(vViewPos), dFdy(vViewPos)));');
+  } else if (lit) {
+    body.push('vec3 N = normalize(vNormal);');
+    if (m.flatShading) body.push('N = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));');
+  }
+  if (double && (lit || viewN)) body.push('if (!gl_FrontFacing) N = -N;');
+  // (Normal material works in view space, so its bump slope uses view-space positions)
+  if (hasBump) body.push(`N = perturbNormal(N, ${viewN ? 'vViewPos' : 'vWorldPos'}, texture(uBumpMap, uv).r, uBumpScale);`);
+
+  // albedo
+  if (name !== 'Normal' && name !== 'Depth' && name !== 'Matcap') {
+    body.push('vec3 albedo = uColor;');
+    if (hasMap) body.push('albedo *= pow(texture(uMap, uv).rgb, vec3(2.2));   // sRGB -> linear');
+  }
+  if (lit) body.push('vec3 L = normalize(uLightDir);', 'float NoL = max(dot(N, L), 0.0);');
+  if (needsCam) body.push('vec3 V = normalize(uCameraPos - vWorldPos);');
+
+  // the lighting model
+  switch (name) {
+    case 'Basic':
+      body.push('vec3 color = albedo;   // unlit');
+      break;
+    case 'Lambert':
+      body.push('vec3 color = albedo / PI * (uAmbientColor + uLightColor * NoL) + uEmissive;');
+      break;
+    case 'Phong':
+      body.push(
+        'vec3 H = normalize(L + V);',
+        'float NoH = max(dot(N, H), 0.0), VoH = max(dot(V, H), 0.0);',
+        '// Blinn-Phong specular lobe',
+        'float D = (uShininess * 0.5 + 1.0) / PI * pow(NoH, uShininess);',
+        'vec3  F = uSpecular + (1.0 - uSpecular) * pow(1.0 - VoH, 5.0);',
+        'vec3 specular = F * 0.25 * D;',
+        'vec3 color = albedo / PI * (uAmbientColor + uLightColor * NoL)',
+        '           + specular * uLightColor * NoL + uEmissive;');
+      break;
+    case 'Toon':
+      body.push(
+        '// Quantise the light into uSteps flat bands',
+        'float t = dot(N, L) * 0.5 + 0.5;',
+        'float band = (min(floor(t * uSteps), uSteps - 1.0) + 1.0) / uSteps;',
+        'vec3 color = albedo / PI * (uAmbientColor + uLightColor * band) + uEmissive;');
+      break;
+    case 'Standard':
+    case 'Physical': {
+      const f0 = name === 'Physical'
+        ? `${f4(((m.ior - 1) / (m.ior + 1)) ** 2)}` : '0.04';
+      body.push(
+        'float NoV   = max(dot(N, V), 1e-4);',
+        'float rough = clamp(uRoughness, 0.045, 1.0);',
+        'float a2    = pow(rough, 4.0);                       // alpha = rough^2, a2 = alpha^2',
+        'vec3 diffuseColor = albedo * (1.0 - uMetalness);',
+        `vec3 F0 = mix(vec3(${f0}), albedo, uMetalness);${name === 'Physical' ? '   // dielectric F0 from IOR ' + f4(m.ior) : ''}`,
+        '',
+        '// direct light',
+        'vec3  H = normalize(L + V);',
+        'float NoH = max(dot(N, H), 0.0), VoH = max(dot(V, H), 0.0);',
+        'vec3  F = F0 + (1.0 - F0) * pow(1.0 - VoH, 5.0);',
+        'vec3  specular = F * (D_GGX(NoH, a2) * V_SmithGGXCorrelated(NoV, NoL, a2));',
+        'vec3  direct = (diffuseColor / PI + specular) * uLightColor * NoL;',
+        '',
+        '// ambient + environment',
+        'vec3 R = reflect(-V, N);',
+        'vec3 envDiffuse = hemi(N) * uEnvIntensity + uAmbientColor / PI;',
+        'vec3 envSpec    = mix(hemi(R), 0.5 * (SKY + GROUND), rough * rough) * uEnvIntensity;',
+        'vec3 indirect   = diffuseColor * envDiffuse + envSpec * EnvBRDFApprox(F0, rough, NoV);',
+        '',
+        'vec3 color = direct + indirect;');
+      if (clearcoat) body.push(
+        '',
+        '// clearcoat: a second, glossy dielectric layer on top',
+        'float ccRough = clamp(uClearcoatRoughness, 0.045, 1.0);',
+        'float ccA2    = pow(ccRough, 4.0);',
+        'float ccF     = 0.04 + 0.96 * pow(1.0 - VoH, 5.0);',
+        'float ccFv    = 0.04 + 0.96 * pow(1.0 - NoV, 5.0);',
+        'vec3 ccDirect = vec3(ccF * D_GGX(NoH, ccA2) * V_SmithGGXCorrelated(NoV, NoL, ccA2)) * uLightColor * NoL;',
+        'vec3 ccEnv    = hemi(R) * uEnvIntensity * ccFv;',
+        'color = color * (1.0 - uClearcoat * ccFv) + uClearcoat * (ccDirect + ccEnv);');
+      body.push('color += uEmissive;');
+      break;
+    }
+    case 'Matcap':
+      body.push(
+        '// Look up the shading in the matcap image using the view-space normal',
+        'vec3 color = uColor * pow(texture(uMatcap, N.xy * 0.5 + 0.5).rgb, vec3(2.2));');
+      break;
+    case 'Normal':
+      body.push('vec3 color = N * 0.5 + 0.5;   // view-space normal as RGB');
+      break;
+    case 'Depth':
+      body.push('vec3 color = vec3(1.0 - gl_FragCoord.z);   // near = white, far = black');
+      break;
+  }
+  if (rim) body.push('',
+    '// rim light (fresnel): brightest where the surface turns away from the camera',
+    'float rimF = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), uRimPower);',
+    'color += uRimColor * rimF * uRimIntensity;');
+  body.push('', '// linear -> sRGB (no tone mapping)',
+            'FragColor = vec4(pow(max(color, 0.0), vec3(1.0 / 2.2)), uOpacity);');
+
+  // ---------- assemble ----------
+  const fnBlocks = [GLSL_SNIPPETS.consts];
+  if (isPBR) fnBlocks.push(GLSL_SNIPPETS.hemi, GLSL_SNIPPETS.ggx);
+  if (hasBump) fnBlocks.push(GLSL_SNIPPETS.bump);
+
+  const frag = [
+    `${header}// Material: Mesh${name}Material (exported from Material Tester)`,
+    'in vec3 vWorldPos;', 'in vec3 vViewPos;', 'in vec3 vNormal;', 'in vec3 vViewNormal;', 'in vec2 vUV;',
+    'out vec4 FragColor;', '',
+    ...decls, '',
+    fnBlocks.join('\n\n'), '',
+    'void main() {', ...body.map(l => l ? '  ' + l : ''), '}', '',
+  ].join('\n');
+
+  const vert = `${header}// Vertex shader (exported from Material Tester)
+layout(location = 0) in vec3 aPosition;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec2 aUV;
+
+uniform mat4 uModel;
+uniform mat4 uView;
+uniform mat4 uProjection;
+uniform mat3 uNormalMatrix;   // transpose(inverse(mat3(uModel)))
+
+out vec3 vWorldPos;
+out vec3 vViewPos;
+out vec3 vNormal;       // world space
+out vec3 vViewNormal;   // view space
+out vec2 vUV;
+
+void main() {
+  vec4 worldPos = uModel * vec4(aPosition, 1.0);
+  vec4 viewPos  = uView * worldPos;
+  vWorldPos   = worldPos.xyz;
+  vViewPos    = viewPos.xyz;
+  vNormal     = normalize(uNormalMatrix * aNormal);
+  vViewNormal = normalize(mat3(uView) * vNormal);
+  vUV         = aUV;
+  gl_Position = uProjection * viewPos;
+}
+`;
+
+  // ---------- notes: render state + what was approximated or left out ----------
+  if (m.wireframe) notes.push('wireframe is on: draw with glPolygonMode(GL_FRONT_AND_BACK, GL_LINE) (desktop GL) or GL_LINES (WebGL).');
+  notes.push(m.side === THREE.BackSide ? 'side = Back: glCullFace(GL_FRONT).'
+           : double ? 'side = Double: glDisable(GL_CULL_FACE) (shader flips the normal on back faces).'
+           : 'side = Front: glEnable(GL_CULL_FACE); glCullFace(GL_BACK).');
+  if (m.opacity < 1) notes.push('opacity < 1: enable blending, glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA).');
+  if (isPBR) notes.push('The environment map is approximated by a sky/ground gradient (hemi()). For real image-based lighting, sample a prefiltered cubemap instead.');
+  if (name === 'Physical') {
+    const off = ['transmission', 'sheen', 'iridescence'].filter(k => m[k] > 0);
+    if (off.length) notes.push(`Not implemented in the standalone shader: ${off.join(', ')}. Only clearcoat and IOR are reproduced.`);
+  }
+  if (name === 'Matcap') notes.push('Matcap lookup is simplified to the view-space normal; three.js also rotates it with the view direction.');
+  if (hasBump) notes.push('Bump strength is tuned for world-space derivatives; adjust uBumpScale to taste.');
+  if (hasMap || hasBump || name === 'Matcap')
+    notes.push('Textures are PNG (top-left origin): flip vertically on load (e.g. stbi_set_flip_vertically_on_load(true)). Color textures are decoded with pow(x, 2.2); use an sRGB internal format and drop the pow if you prefer.');
+  notes.push('Lighting is one directional light + ambient, matching this tester. Output is gamma-encoded (pow 1/2.2), no tone mapping.');
+
+  const setupText = [
+    '// ===== Uniforms to set (current values from the tester) =====',
+    '// Vertex shader:',
+    'uModel          mat4       = model matrix of your object',
+    'uView           mat4       = camera view matrix',
+    'uProjection     mat4       = camera projection matrix',
+    'uNormalMatrix   mat3       = transpose(inverse(mat3(uModel)))',
+    'attributes: location 0 = position (vec3), 1 = normal (vec3), 2 = uv (vec2)',
+    '',
+    '// Fragment shader:',
+    ...setup,
+    '',
+    '// ===== Notes =====',
+    ...notes.map(n => '- ' + n),
+  ].join('\n');
+
+  return { vert, frag, setup: setupText };
+}
+
+/** Pull the vertex/fragment source three.js actually compiled for the current mesh material. */
+function getThreeSource() {
+  const gl = renderer.getContext();
+  const program = renderer.properties.get(mesh.material)?.currentProgram?.program;
+  if (!program) return null;
+  const out = {};
+  for (const sh of gl.getAttachedShaders(program)) {
+    const key = gl.getShaderParameter(sh, gl.SHADER_TYPE) === gl.VERTEX_SHADER ? 'vert' : 'frag';
+    out[key] = gl.getShaderSource(sh);
+  }
+  out.setup = [
+    `// Raw source compiled by three.js r${THREE.REVISION} for Mesh${state.material}Material.`,
+    '// It is not meant to be read or run outside three.js:',
+    '//  - #includes are already expanded, so it is very long',
+    '//  - uniforms (modelMatrix, viewMatrix, directionalLights[], envMap, ...) are filled by three.js itself',
+    '//  - defines (USE_MAP, STANDARD, ...) at the top reflect the current settings',
+    '// For code you can drop into your own engine, switch Format to one of the standalone GLSL options.',
+  ].join('\n');
+  return out;
+}
+
+// ---- export dialog ----
+const xEl = id => document.getElementById(id);
+const xs = { fmt:'glsl330', tab:'frag', files:{} };    // dialog state
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Regenerate the shaders for the current material + format and refresh the dialog. */
+function refreshExport() {
+  const name = state.material, entry = getMaterial(name);
+  xEl('x-title').textContent = `Export shader code: Mesh${name}Material`;
+  if (xs.fmt === 'three') {
+    xs.files = getThreeSource() ?? { vert:'// Not compiled yet. Close this dialog and try again.', frag:'', setup:'' };
+  } else {
+    xs.files = buildStandalone(name, entry, xs.fmt);
+  }
+  showExportTab(xs.tab);
+
+  // texture download buttons (the GLSL samples these images)
+  const extra = xEl('x-extra'); extra.innerHTML = '';
+  if (xs.fmt !== 'three') {
+    const imgs = [['color map', entry.mat.map], ['bump map', entry.mat.bumpMap], ['matcap', name === 'Matcap' ? entry.mat.matcap : null]];
+    for (const [label, tex] of imgs) {
+      if (!tex?.image) continue;
+      const b = document.createElement('button'); b.textContent = `Download ${label} (PNG)`;
+      b.onclick = () => tex.image.toBlob(bl => downloadBlob(bl, `${baseName()}_${label.replace(' ', '_')}.png`));
+      extra.append(b);
+    }
+  }
+}
+function showExportTab(tab) {
+  xs.tab = tab;
+  xEl('x-code').value = xs.files[tab] ?? '';
+  for (const b of xEl('x-tabs').children) b.classList.toggle('on', b.dataset.tab === tab);
+}
+/** Show a short message in the dialog footer, then clear it. */
+function setExportStatus(msg, ms = 3000) {
+  xEl('x-status').textContent = msg; setTimeout(() => xEl('x-status').textContent = '', ms);
+}
+
+// ---- file naming ----
+// The "File name" box sets the base name for every download. It is pre-filled with
+// "<object>_<material>" each time the dialog opens, unless you have typed your own.
+let xNameDirty = false;
+xEl('x-name').oninput = () => { xNameDirty = true; };
+const defaultBase = () => `${state.geometry}_${state.material}`.toLowerCase().replace(/[^\w\-.]+/g, '_');
+
+/** Cleaned base name: no extension, no characters that are illegal in file names. */
+function baseName() {
+  const n = xEl('x-name').value.trim()
+    .replace(/\.(obj|fbx|glb|gltf|vert|frag|txt|png)$/i, '')
+    .replace(/[^\w\-. ()]+/g, '_');
+  return n || defaultBase();
+}
+
+/* ---------------------------------------------------------------------------
+ *  Model export helpers (glTF / FBX)
+ * ------------------------------------------------------------------------ */
+
+/**
+ * Turn a height canvas into a tangent-space normal map canvas (OpenGL/glTF convention, +Y up).
+ * glTF and FBX have no "bump map" slot, so presets are exported as normal maps instead.
+ * `strength` scales the slope; neighbours wrap around so the texture stays seamless.
+ */
+function heightToNormalCanvas(src, strength) {
+  const S = src.width, out = document.createElement('canvas');
+  out.width = out.height = S;
+  const px = src.getContext('2d').getImageData(0, 0, S, S).data;
+  const img = out.getContext('2d').createImageData(S, S);
+  const h = (x, y) => px[(((y + S) % S) * S + ((x + S) % S)) * 4] / 255;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = (h(x + 1, y) - h(x - 1, y)) * .5 * strength;
+    const dy = (h(x, y + 1) - h(x, y - 1)) * .5 * strength;   // canvas y points down, v points up
+    const len = Math.hypot(dx, dy, 1), i = (y * S + x) * 4;
+    img.data[i]   = (-dx / len * .5 + .5) * 255;
+    img.data[i+1] = ( dy / len * .5 + .5) * 255;
+    img.data[i+2] = ( 1  / len * .5 + .5) * 255;
+    img.data[i+3] = 255;
+  }
+  out.getContext('2d').putImageData(img, 0, 0);
+  return out;
+}
+/** Normal-map canvas for the current material's bump map (or null if it has none). */
+function exportNormalCanvas(entry) {
+  const img = entry.mat.bumpMap?.image;
+  return img ? heightToNormalCanvas(img, (entry.extra.bump ?? 2) * 10) : null;
+}
+const canvasBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
+
+/**
+ * Build a material glTF can represent. glTF only has PBR (plus "unlit"), so:
+ *   Standard / Physical -> kept as is (clearcoat, IOR etc. become glTF extensions)
+ *   Basic               -> unlit
+ *   everything else     -> approximated with a PBR material (rough surface, same color/texture)
+ * The bump map is replaced by a generated normal map. Returns { material, note }.
+ */
+function buildGltfMaterial(name, entry) {
+  const m = entry.mat, ex = entry.extra, [repX, repY] = tileOf(ex);
+  let em, note = '';
+  if (name === 'Standard' || name === 'Physical') {
+    em = m.clone(); em.bumpMap = null;
+  } else if (name === 'Basic') {
+    em = new THREE.MeshBasicMaterial({ color: m.color });
+  } else {
+    em = new THREE.MeshStandardMaterial({ metalness: 0 });
+    if (m.color) em.color.copy(m.color);
+    if (m.emissive) { em.emissive.copy(m.emissive); em.emissiveIntensity = m.emissiveIntensity; }
+    em.roughness = name === 'Phong' ? Math.sqrt(2 / (m.shininess + 2)) : name === 'Lambert' || name === 'Toon' ? 1 : .8;
+    note = ['Lambert', 'Phong', 'Toon'].includes(name)
+      ? `${name} has no glTF equivalent, so it was exported as a PBR approximation.`
+      : `${name} is a view-dependent debug shader, so it was exported as a plain PBR material.`;
+  }
+  if (m.map && 'map' in em) em.map = m.map;
+  const nc = exportNormalCanvas(entry);
+  if (nc) {
+    const t = new THREE.CanvasTexture(nc);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repX, repY);
+    em.normalMap = t;
+  }
+  if (ex.rimEnabled && RIM_MATERIALS.includes(name)) note = (note + ' Rim light has no glTF equivalent and was left out.').trim();
+  em.opacity = m.opacity; em.transparent = m.opacity < 1; em.side = m.side; em.name = baseName();
+  return { material: em, note };
+}
+
+/** Export the current object as glTF. `binary` = true gives a single .glb. */
+async function exportGltf(binary) {
+  const name = state.material, entry = getMaterial(name), base = baseName();
+  const { material, note } = buildGltfMaterial(name, entry);
+  const out = new THREE.Mesh(mesh.geometry, material);      // fresh mesh: no auto-rotation baked in
+  out.name = base;
+  const result = await new GLTFExporter().parseAsync(out, { binary });
+  const file = base + (binary ? '.glb' : '.gltf');
+  downloadBlob(binary ? new Blob([result], { type:'model/gltf-binary' })
+                      : new Blob([JSON.stringify(result)], { type:'model/gltf+json' }), file);
+  setExportStatus(`Saved ${file}. ${note}`.trim(), 6000);
+}
+
+/**
+ * Write a binary FBX 7.4 file for the current object (one mesh, one material).
+ * three.js has no FBX exporter, so this is a small hand-written one: geometry with
+ * normals + UVs, a phong/lambert material, and references to texture PNG files.
+ * Binary (not ASCII) because Blender and several other tools cannot read ASCII FBX.
+ * Returns { bytes, images: [{ file, canvas }] }; the images must sit next to the .fbx.
+ */
+function buildFBX(base, name, entry) {
+  const geo = mesh.geometry, m = entry.mat, ex = entry.extra;
+  const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+  const idx = geo.index ? Array.from(geo.index.array) : Array.from({ length: pos.count }, (_, i) => i);
+
+  // geometry arrays (triangles; the last index of each polygon is stored bitwise-NOT'd)
+  const verts = [], poly = [], normals = [], uvs = [];
+  for (let i = 0; i < pos.count; i++) verts.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+  for (let i = 0; i < idx.length; i += 3) poly.push(idx[i], idx[i + 1], ~idx[i + 2]);
+  for (const i of idx) normals.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+  for (let i = 0; i < uv.count; i++) uvs.push(uv.getX(i), uv.getY(i));
+
+  // material values (FBX colors are plain sRGB 0-1)
+  const srgb = c => { const k = c.clone().convertLinearToSRGB(); return [k.r, k.g, k.b]; };
+  const diffuse = m.color ? srgb(m.color) : [1, 1, 1];
+  const emissive = m.emissive ? srgb(m.emissive.clone().multiplyScalar(m.emissiveIntensity)) : [0, 0, 0];
+  let spec = [0, 0, 0], shin = 1, model = 'lambert';
+  if (name === 'Phong') { model = 'phong'; spec = srgb(m.specular); shin = m.shininess; }
+  if (name === 'Standard' || name === 'Physical') {         // approximate PBR as phong
+    model = 'phong';
+    const r = Math.max(m.roughness, .05);
+    shin = Math.min(300, 2 / r ** 4 - 2);
+    const f0 = .04 * (1 - m.metalness), c = [m.color.r, m.color.g, m.color.b];
+    spec = c.map(v => f0 + v * m.metalness);
+  }
+
+  // textures: color map + generated normal map (FBX has no bump slot)
+  const images = [], texs = [];
+  const [repX, repY] = tileOf(ex);
+  if (m.map?.image) { images.push({ file: `${base}_color.png`, canvas: m.map.image }); texs.push({ prop:'DiffuseColor', file: images.at(-1).file }); }
+  const nc = exportNormalCanvas(entry);
+  if (nc) { images.push({ file: `${base}_normal.png`, canvas: nc }); texs.push({ prop:'NormalMap', file: images.at(-1).file }); }
+
+  // ---- build the node tree ----
+  const { I, L, D, C, S, ad, ai } = FBX_T, N = fbxNode, P70 = fbxProps;
+  const MODEL = 1000001, GEO = 2000001, MAT = 3000001;
+  const layerEl = t => N('LayerElement', [], [N('Type', [S(t)]), N('TypedIndex', [I(0)])]);
+
+  const objects = [
+    N('Geometry', [L(GEO), S(`${base}\x00\x01Geometry`), S('Mesh')], [
+      N('Properties70'),
+      N('Vertices', [ad(verts)]),
+      N('PolygonVertexIndex', [ai(poly)]),
+      N('GeometryVersion', [I(124)]),
+      N('LayerElementNormal', [I(0)], [N('Version', [I(101)]), N('Name', [S('')]),
+        N('MappingInformationType', [S('ByPolygonVertex')]), N('ReferenceInformationType', [S('Direct')]),
+        N('Normals', [ad(normals)])]),
+      N('LayerElementUV', [I(0)], [N('Version', [I(101)]), N('Name', [S('UVMap')]),
+        N('MappingInformationType', [S('ByPolygonVertex')]), N('ReferenceInformationType', [S('IndexToDirect')]),
+        N('UV', [ad(uvs)]), N('UVIndex', [ai(idx)])]),
+      N('LayerElementMaterial', [I(0)], [N('Version', [I(101)]), N('Name', [S('')]),
+        N('MappingInformationType', [S('AllSame')]), N('ReferenceInformationType', [S('IndexToDirect')]),
+        N('Materials', [ai([0])])]),
+      N('Layer', [I(0)], [N('Version', [I(100)]),
+        layerEl('LayerElementNormal'), layerEl('LayerElementMaterial'), layerEl('LayerElementUV')]),
+    ]),
+    N('Model', [L(MODEL), S(`${base}\x00\x01Model`), S('Mesh')], [
+      N('Version', [I(232)]),
+      P70([['InheritType', 'enum', '', '', 1], ['DefaultAttributeIndex', 'int', 'Integer', '', 0]]),
+      N('Shading', [C(true)]), N('Culling', [S('CullingOff')]),
+    ]),
+    N('Material', [L(MAT), S(`${base}\x00\x01Material`), S('')], [
+      N('Version', [I(102)]), N('ShadingModel', [S(model)]), N('MultiLayer', [I(0)]),
+      P70([['DiffuseColor', 'Color', '', 'A', ...diffuse],
+           ['EmissiveColor', 'Color', '', 'A', ...emissive],
+           ['SpecularColor', 'Color', '', 'A', ...spec],
+           ['Shininess', 'double', 'Number', '', shin],              // some importers read one name,
+           ['ShininessExponent', 'double', 'Number', '', shin],      // some the other
+           ['Opacity', 'double', 'Number', '', m.opacity]]),
+    ]),
+  ];
+  texs.forEach((t, i) => {
+    objects.push(
+      N('Texture', [L(4000001 + i), S(`${t.file}\x00\x01Texture`), S('')], [
+        N('Type', [S('TextureVideoClip')]), N('Version', [I(202)]), N('TextureName', [S(`${t.file}\x00\x01Texture`)]),
+        P70([['UseMaterial', 'bool', '', '', 1], ['Scaling', 'Vector3D', 'Vector', '', repX, repY, 1]]),
+        N('Media', [S(`${t.file}\x00\x01Video`)]), N('FileName', [S(t.file)]), N('RelativeFilename', [S(t.file)]),
+      ]),
+      N('Video', [L(5000001 + i), S(`${t.file}\x00\x01Video`), S('Clip')], [
+        N('Type', [S('Clip')]), P70([['Path', 'KString', 'XRefUrl', '', t.file]]),
+        N('UseMipMap', [I(0)]), N('Filename', [S(t.file)]), N('RelativeFilename', [S(t.file)]),
+      ]));
+  });
+
+  const conns = [N('C', [S('OO'), L(MODEL), L(0)]), N('C', [S('OO'), L(GEO), L(MODEL)]), N('C', [S('OO'), L(MAT), L(MODEL)])];
+  texs.forEach((t, i) => conns.push(
+    N('C', [S('OO'), L(5000001 + i), L(4000001 + i)]),            // video -> texture
+    N('C', [S('OP'), L(4000001 + i), L(MAT), S(t.prop)])));       // texture -> material slot
+
+  const count = (type, n) => N('ObjectType', [S(type)], [N('Count', [I(n)])]);
+  const roots = [
+    N('FBXHeaderExtension', [], [N('FBXHeaderVersion', [I(1003)]), N('FBXVersion', [I(7400)]),
+      N('EncryptionType', [I(0)]), N('Creator', [S('Material Tester')])]),
+    N('FileId', [['R', new Uint8Array(16)]]),
+    N('CreationTime', [S('1970-01-01 10:00:00:000')]),
+    N('Creator', [S('Material Tester')]),
+    N('GlobalSettings', [], [N('Version', [I(1000)]), P70([
+      ['UpAxis', 'int', 'Integer', '', 1], ['UpAxisSign', 'int', 'Integer', '', 1],
+      ['FrontAxis', 'int', 'Integer', '', 2], ['FrontAxisSign', 'int', 'Integer', '', 1],
+      ['CoordAxis', 'int', 'Integer', '', 0], ['CoordAxisSign', 'int', 'Integer', '', 1],
+      ['UnitScaleFactor', 'double', 'Number', '', 100]])]),
+    N('Documents', [], [N('Count', [I(1)]),
+      N('Document', [L(1000000), S('Scene'), S('Scene')], [P70([['SourceObject', 'object', '', '']]), N('RootNode', [L(0)])])]),
+    N('References'),
+    N('Definitions', [], [N('Version', [I(100)]), N('Count', [I(3 + texs.length * 2 + 1)]),
+      count('GlobalSettings', 1), count('Model', 1), count('Geometry', 1), count('Material', 1),
+      ...(texs.length ? [count('Texture', texs.length), count('Video', texs.length)] : [])]),
+    N('Objects', [], objects),
+    N('Connections', [], conns),
+  ];
+  return { bytes: writeFbxBinary(roots), images };
+}
+
+/* ---- tiny binary-FBX serializer: node tree -> bytes ---- */
+
+// Tagged property values. Letter = FBX type code (I int32, L int64, D double, C bool, S string, d/i = arrays)
+const FBX_T = {
+  I: v => ['I', v], L: v => ['L', BigInt(v)], D: v => ['D', v], C: v => ['C', v ? 1 : 0], S: v => ['S', v],
+  ad: a => ['d', a], ai: a => ['i', a],
+};
+/** A node: name, property list, child nodes. */
+const fbxNode = (name, props = [], children = []) => ({ name, props, children });
+/** Properties70 block from rows of [name, type, label, flags, ...values]. */
+function fbxProps(rows) {
+  const { I, D, S } = FBX_T, ints = ['int', 'enum', 'bool'];
+  return fbxNode('Properties70', [], rows.map(([n, type, label, flags, ...vals]) =>
+    fbxNode('P', [S(n), S(type), S(label), S(flags),
+      ...vals.map(v => typeof v === 'string' ? S(v) : ints.includes(type) ? I(v) : D(v))])));
+}
+
+/** Growable little-endian byte buffer. */
+class ByteWriter {
+  constructor() { this.buf = new Uint8Array(1 << 20); this.dv = new DataView(this.buf.buffer); this.pos = 0; }
+  ensure(n) {
+    if (this.pos + n <= this.buf.length) return;
+    const nb = new Uint8Array(Math.max(this.buf.length * 2, this.pos + n));
+    nb.set(this.buf); this.buf = nb; this.dv = new DataView(nb.buffer);
+  }
+  u8(v)  { this.ensure(1); this.buf[this.pos++] = v; }
+  u16(v) { this.ensure(2); this.dv.setUint16(this.pos, v, true); this.pos += 2; }
+  u32(v) { this.ensure(4); this.dv.setUint32(this.pos, v, true); this.pos += 4; }
+  i32(v) { this.ensure(4); this.dv.setInt32(this.pos, v, true); this.pos += 4; }
+  i64(v) { this.ensure(8); this.dv.setBigInt64(this.pos, v, true); this.pos += 8; }
+  f64(v) { this.ensure(8); this.dv.setFloat64(this.pos, v, true); this.pos += 8; }
+  bytes(b) { this.ensure(b.length); this.buf.set(b, this.pos); this.pos += b.length; }
+  zeros(n) { this.ensure(n); this.pos += n; }                 // buffer starts zeroed
+  patch32(at, v) { this.dv.setUint32(at, v, true); }
+  finish() { return this.buf.slice(0, this.pos); }
+}
+
+/** Serialize top-level nodes to a complete binary FBX 7.4 file (header, nodes, footer). */
+function writeFbxBinary(roots) {
+  const w = new ByteWriter(), enc = new TextEncoder();
+
+  function writeProp([t, v]) {
+    if (t === 'I') { w.u8(73); w.i32(v); }
+    else if (t === 'L') { w.u8(76); w.i64(v); }
+    else if (t === 'D') { w.u8(68); w.f64(v); }
+    else if (t === 'C') { w.u8(67); w.u8(v); }
+    else if (t === 'S') { const b = enc.encode(v); w.u8(83); w.u32(b.length); w.bytes(b); }
+    else if (t === 'R') { w.u8(82); w.u32(v.length); w.bytes(v); }
+    else if (t === 'd') { w.u8(100); w.u32(v.length); w.u32(0); w.u32(v.length * 8); for (const x of v) w.f64(x); }
+    else if (t === 'i') { w.u8(105); w.u32(v.length); w.u32(0); w.u32(v.length * 4); for (const x of v) w.i32(x); }
+  }
+  function writeNode(n) {
+    const start = w.pos;
+    w.u32(0);                                   // end offset (patched below)
+    w.u32(n.props.length);
+    const lenAt = w.pos; w.u32(0);              // property list byte length (patched below)
+    const nameBytes = enc.encode(n.name);
+    w.u8(nameBytes.length); w.bytes(nameBytes);
+    const propStart = w.pos;
+    n.props.forEach(writeProp);
+    w.patch32(lenAt, w.pos - propStart);
+    if (n.children.length) { n.children.forEach(writeNode); w.zeros(13); }   // 13 zero bytes end a child list
+    w.patch32(start, w.pos);
+  }
+
+  // header: magic, 0x1A 0x00, version
+  w.bytes(enc.encode('Kaydara FBX Binary  ')); w.u8(0); w.u8(0x1a); w.u8(0); w.u32(7400);
+  roots.forEach(writeNode);
+  w.zeros(13);
+
+  // footer (fixed ID, 16-byte alignment, version, zero padding, closing magic)
+  w.bytes(new Uint8Array([0xfa, 0xbc, 0xab, 0x09, 0xd0, 0xc8, 0xd4, 0x66, 0xb1, 0x76, 0xfb, 0x83, 0x1c, 0xf7, 0x26, 0x7e]));
+  let pad = ((w.pos + 15) & ~15) - w.pos; if (pad === 0) pad = 16;
+  w.zeros(pad); w.zeros(4); w.u32(7400); w.zeros(120);
+  w.bytes(new Uint8Array([0xf8, 0x5a, 0x8c, 0x6a, 0xde, 0xf5, 0xd9, 0x7e, 0xec, 0xe9, 0x0c, 0xe3, 0x75, 0x8f, 0x29, 0x0b]));
+  return w.finish();
+}
+
+/* ---- minimal ZIP writer ("stored" = no compression; PNGs are already compressed) ---- */
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+/** CRC-32 checksum of a byte array (required by the ZIP format). */
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+/** Build a .zip Blob from [{ name, data: Uint8Array }]. */
+function makeZip(files) {
+  const w = new ByteWriter(), enc = new TextEncoder(), central = [];
+  const d = new Date();
+  const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), offset = w.pos;
+    // local file header + data
+    w.u32(0x04034b50); w.u16(20); w.u16(0x0800); w.u16(0); w.u16(dosTime); w.u16(dosDate);
+    w.u32(crc); w.u32(f.data.length); w.u32(f.data.length); w.u16(name.length); w.u16(0);
+    w.bytes(name); w.bytes(f.data);
+    central.push({ name, crc, size: f.data.length, offset });
+  }
+  const cdStart = w.pos;
+  for (const c of central) {                                   // central directory
+    w.u32(0x02014b50); w.u16(20); w.u16(20); w.u16(0x0800); w.u16(0); w.u16(dosTime); w.u16(dosDate);
+    w.u32(c.crc); w.u32(c.size); w.u32(c.size); w.u16(c.name.length);
+    w.u16(0); w.u16(0); w.u16(0); w.u16(0); w.u32(0); w.u32(c.offset);
+    w.bytes(c.name);
+  }
+  const cdSize = w.pos - cdStart;
+  w.u32(0x06054b50); w.u16(0); w.u16(0); w.u16(central.length); w.u16(central.length);
+  w.u32(cdSize); w.u32(cdStart); w.u16(0);                     // end of central directory
+  return new Blob([w.finish()], { type: 'application/zip' });
+}
+
+/**
+ * Export as FBX. With no textures this is a single .fbx; with textures it is a .zip
+ * containing the .fbx and the PNGs it references, so everything stays together.
+ */
+async function exportFbx() {
+  const name = state.material, entry = getMaterial(name), base = baseName();
+  const { bytes, images } = buildFBX(base, name, entry);
+  if (!images.length) {
+    downloadBlob(new Blob([bytes], { type:'application/octet-stream' }), `${base}.fbx`);
+    setExportStatus(`Saved ${base}.fbx`);
+    return;
+  }
+  const files = [{ name: `${base}.fbx`, data: bytes }];
+  for (const im of images) files.push({ name: im.file, data: new Uint8Array(await (await canvasBlob(im.canvas)).arrayBuffer()) });
+  downloadBlob(makeZip(files), `${base}.zip`);
+  setExportStatus(`Saved ${base}.zip (${files.map(f => f.name).join(', ')})`, 6000);
+}
+
+// ---- dialog wiring ----
+xEl('export-open').onclick = () => {
+  if (!xNameDirty) xEl('x-name').value = defaultBase();
+  xEl('export-modal').hidden = false; refreshExport();
+};
+xEl('x-close').onclick = () => xEl('export-modal').hidden = true;
+xEl('export-modal').onclick = e => { if (e.target.id === 'export-modal') xEl('export-modal').hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape') xEl('export-modal').hidden = true; });
+xEl('x-format').onchange = e => { xs.fmt = e.target.value; refreshExport(); };
+xEl('x-tabs').onclick = e => { if (e.target.dataset.tab) showExportTab(e.target.dataset.tab); };
+xEl('x-copy').onclick = () => navigator.clipboard.writeText(xEl('x-code').value).then(() => setExportStatus('Copied'));
+// Export the current object's geometry (positions, normals, UVs) as a Wavefront OBJ.
+// A fresh un-rotated mesh is exported so the auto-rotation isn't baked into the file.
+xEl('x-obj').onclick = () => {
+  const obj = new OBJExporter().parse(new THREE.Mesh(mesh.geometry));
+  const file = baseName() + '.obj';
+  downloadBlob(new Blob([obj], { type:'text/plain' }), file);
+  setExportStatus(`Saved ${file} (geometry only)`);
+};
+// Wrap async exporters so a failure shows up in the dialog instead of silently doing nothing
+const guarded = fn => async () => { try { await fn(); } catch (e) { console.error(e); setExportStatus('Export failed: ' + e.message, 6000); } };
+xEl('x-glb').onclick  = guarded(() => exportGltf(true));
+xEl('x-gltf').onclick = guarded(() => exportGltf(false));
+xEl('x-fbx').onclick  = guarded(exportFbx);
+xEl('x-dl').onclick = () => {
+  const ext = { vert:'vert', frag:'frag', setup:'txt' }[xs.tab];
+  downloadBlob(new Blob([xEl('x-code').value], { type:'text/plain' }), `${baseName()}.${ext}`);
+};
+
+/* ===========================================================================
+ * 12. RENDER LOOP
+ * ======================================================================== */
+
+/** Match renderer size and camera aspect to the viewport element. */
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false);
+  composer?.setSize(w, h);                     // keep the bloom pipeline in step (if it exists)
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta();
+  if (state.autoRotate) { mesh.rotation.y += dt * state.rotSpeed; mesh.rotation.x += dt * state.rotSpeed * .3; }
+  controls.update();
+  if (state.bloom && composer) composer.render(dt);     // post-processed (bloom)
+  else renderer.render(scene, camera);                  // plain render
+});
+
+/* ===========================================================================
+ * 13. HELP POPUP
+ *     The "Help" button shows a how-to-use guide. The guide itself is plain HTML in
+ *     the #help-modal block near the top of this file, so edit it there.
+ * ======================================================================== */
+const helpModal = document.getElementById('help-modal');
+document.getElementById('help-open').onclick = () => { helpModal.hidden = false; };
+document.getElementById('help-close').onclick = () => { helpModal.hidden = true; };
+helpModal.onclick = e => { if (e.target === helpModal) helpModal.hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape') helpModal.hidden = true; });
+
+// Initial material (also builds the material panel for the first time)
+setMaterial(state.material);
+</script>
+</body>
+</html>
